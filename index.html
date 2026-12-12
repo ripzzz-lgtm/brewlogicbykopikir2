@@ -1,0 +1,4563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Brew Logic - Kopikir Coffee v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sand: #E4D8C5;
+      --surface-clay: #EAE0CF;
+      --surface-ivory: #EFE7D8;
+      --surface-well: #DDD0BC;
+      --accent: #D95D30;
+      --accent-deep: #B5431B;
+      --accent-tint: #F4DFD5;
+      --emerald: #257A54;
+      --emerald-deep: #1D6143;
+      --emerald-tint: #DCEBE3;
+      --ink: #1E1B18;
+      --ink-muted: #52473D;
+      --border: rgba(255, 250, 240, 0.55);
+      --neu-dark: #C2B39C;
+      --neu-dark-soft: #CABBA4;
+      --neu-light: #FAF4E9;
+      --radius-card: 20px;
+      --radius-ctrl: 13px;
+      --radius-pill: 999px;
+      --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.34, 0.64, 1);
+      --ease-squash: cubic-bezier(0.34, 1.48, 0.64, 1);
+      --t-fast: 300ms var(--ease-silk);
+      --t-tab: 380ms var(--ease-silk);
+      --t-glide: 460ms var(--ease-spring);
+      --t-data: 520ms var(--ease-silk);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--bg-sand);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      background-color: var(--bg-sand);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-deep);
+      outline-offset: 2px;
+    }
+
+    /* Splash / Loading Screen */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--bg-sand);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      transition: opacity 420ms var(--ease-silk), transform 420ms var(--ease-silk), visibility 420ms;
+    }
+
+    .splash.hide {
+      opacity: 0;
+      transform: scale(1.02);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-emblem {
+      width: 84px;
+      height: 84px;
+      border-radius: 26px;
+      background: var(--surface-clay);
+      box-shadow: 10px 10px 22px var(--neu-dark), -9px -9px 20px var(--neu-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-deep);
+      animation: gentleFloat 3.2s ease-in-out infinite;
+    }
+
+    .splash-steam {
+      stroke-dasharray: 12;
+      stroke-dashoffset: 24;
+      animation: steamRise 1.6s ease-in-out infinite;
+    }
+
+    @keyframes steamRise {
+      0% { stroke-dashoffset: 24; opacity: 0.35; }
+      50% { stroke-dashoffset: 12; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.35; }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -5px, 0); }
+    }
+
+    .splash-title {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .splash-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: -10px;
+    }
+
+    .splash-bar-track {
+      width: 190px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-well);
+      box-shadow: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent-deep);
+      transition: width 760ms var(--ease-silk);
+    }
+
+    /* Authentic Matte Warm Clay Neumorphism */
+    .card {
+      background: var(--surface-clay);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      box-shadow: 5px 5px 10px var(--neu-dark), -4px -4px 9px var(--neu-light);
+      padding: 20px;
+      contain: layout style;
+      transition: transform 320ms var(--ease-silk);
+    }
+
+    .card-compact {
+      padding: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-ctrl);
+      font-weight: 600;
+      font-size: 13.5px;
+      line-height: 1.2;
+      background: var(--surface-clay);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: 4px 4px 9px var(--neu-dark), -3px -3px 8px var(--neu-light);
+      transition: transform 320ms var(--ease-squash), background-color 220ms ease;
+      user-select: none;
+    }
+
+    /* Tactile Squash & Stretch press + recessed neumorphic click */
+    .btn:active:not(:disabled) {
+      transform: scaleX(1.03) scaleY(0.94);
+      box-shadow: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    /* Accent buttons: single warm clay drop shadow (zero white halo) */
+    .btn-primary {
+      background: var(--accent-deep);
+      color: #FFFFFF;
+      border-color: rgba(120, 40, 14, 0.35);
+      box-shadow: 6px 6px 14px var(--neu-dark);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #A03A16;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      box-shadow: inset 3px 3px 8px rgba(72, 22, 6, 0.45);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #FFFFFF;
+      border-color: rgba(20, 74, 50, 0.35);
+      box-shadow: 6px 6px 14px var(--neu-dark);
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-deep);
+    }
+
+    .btn-emerald:active:not(:disabled) {
+      box-shadow: inset 3px 3px 8px rgba(14, 54, 36, 0.45);
+    }
+
+    .btn-subtle {
+      background: var(--surface-clay);
+      box-shadow: 4px 4px 9px var(--neu-dark), -3px -3px 8px var(--neu-light);
+    }
+
+    .btn-danger {
+      background: var(--accent-tint);
+      color: var(--accent-deep);
+      border-color: rgba(217, 93, 48, 0.28);
+      box-shadow: 4px 4px 9px var(--neu-dark), -3px -3px 8px var(--neu-light);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+      }
+      .preset-btn:hover:not(.active) {
+        transform: translateY(-2px);
+      }
+      .item-card:hover {
+        transform: translateY(-2px);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Recessed Matte Neumorphic Inputs */
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: var(--radius-ctrl);
+      background: var(--surface-well);
+      border: 1px solid rgba(255, 250, 240, 0.45);
+      box-shadow: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+      color: var(--ink);
+      transition: box-shadow 260ms var(--ease-silk), background-color 260ms var(--ease-silk);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      background: #E5D9C6;
+      box-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light), 0 0 0 2px var(--accent);
+    }
+
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 118px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: var(--surface-clay);
+      border: 1px solid var(--border);
+      box-shadow: 6px 6px 13px var(--neu-dark), -5px -5px 12px var(--neu-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-deep);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      line-height: 1.1;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .caffeine-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 13px;
+      border-radius: 14px;
+      background: var(--surface-clay);
+      border: 1px solid var(--border);
+      box-shadow: 5px 5px 11px var(--neu-dark), -4px -4px 10px var(--neu-light);
+      transition: transform 320ms var(--ease-squash);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .caffeine-chip strong {
+      color: var(--accent-deep);
+    }
+
+    /* Tab Panels: smooth top-to-bottom vertical stagger (zero horizontal slide, zero jank) */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .stagger-el {
+      animation: staggerDown 540ms var(--ease-silk) var(--st-delay, 0ms) both;
+    }
+
+    @keyframes staggerDown {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes msgInUser {
+      from { opacity: 0.7; transform: translate3d(10px, 4px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes msgInAi {
+      from { opacity: 0.7; transform: translate3d(-10px, 4px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Bento Grids */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .app-shell {
+        padding: 22px 24px 124px;
+      }
+      .bento-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bento-seduh {
+        grid-template-columns: 1.12fr 0.88fr;
+        align-items: start;
+      }
+      .span-2 {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .badge-accent {
+      background: var(--accent-tint);
+      color: var(--accent-deep);
+      border-color: rgba(217, 93, 48, 0.35);
+    }
+
+    .badge-emerald {
+      background: var(--emerald-tint);
+      color: var(--emerald-deep);
+      border-color: rgba(37, 122, 84, 0.35);
+    }
+
+    /* Segmented Preset Controls */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      min-height: 56px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: var(--surface-clay);
+      border: 1px solid var(--border);
+      box-shadow: 4px 4px 9px var(--neu-dark), -3px -3px 8px var(--neu-light);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 320ms var(--ease-squash), background-color 220ms ease;
+    }
+
+    .preset-btn:active {
+      transform: scaleX(1.02) scaleY(0.95);
+    }
+
+    .preset-btn.active {
+      background: var(--surface-well);
+      border-color: rgba(217, 93, 48, 0.35);
+      box-shadow: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+    }
+
+    .preset-btn-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .preset-btn.active .preset-btn-title {
+      color: var(--accent-deep);
+    }
+
+    .preset-btn-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Form grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .preset-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-well);
+      box-shadow: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+      border: 1px solid rgba(255, 250, 240, 0.4);
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .toggle-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 48px;
+      height: 44px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: #D4C5AE;
+      box-shadow: inset 3px 3px 6px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+      transition: background-color 320ms var(--ease-silk);
+      position: relative;
+      pointer-events: none;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface-ivory);
+      box-shadow: 3px 3px 6px rgba(96, 80, 58, 0.35), -1px -1px 3px var(--neu-light);
+      transition: transform 380ms var(--ease-spring);
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--accent);
+      border-color: var(--accent-deep);
+    }
+
+    .switch input:checked + .switch-track .switch-thumb {
+      transform: translateX(20px);
+    }
+
+    .switch input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent-deep);
+      outline-offset: 2px;
+    }
+
+    /* Radial Timer */
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .radial-box {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radial-svg {
+      width: 224px;
+      height: 224px;
+      transform: rotate(-90deg);
+    }
+
+    .radial-bg {
+      fill: none;
+      stroke: #E4D8C5;
+      stroke-width: 11;
+    }
+
+    .radial-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 11;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 320ms var(--ease-glide), stroke 420ms var(--ease-silk);
+    }
+
+    .radial-progress.done {
+      stroke: var(--emerald);
+    }
+
+    .radial-center {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: var(--surface-clay);
+      box-shadow: 5px 5px 11px var(--neu-dark), -4px -4px 10px var(--neu-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .timer-digits {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .timer-phase {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-deep);
+      margin-top: 4px;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .timer-target {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .timer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .timer-actions .btn {
+      flex: 1 1 110px;
+    }
+
+    /* Timeline List */
+    .timeline-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface-clay);
+      border: 1px solid var(--border);
+      box-shadow: 4px 4px 8px var(--neu-dark), -3px -3px 7px var(--neu-light);
+      transition: transform 340ms var(--ease-spring), background-color 240ms ease;
+    }
+
+    .timeline-item.active {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    .timeline-item.done {
+      background: var(--emerald-tint);
+      border-color: rgba(37, 122, 84, 0.45);
+    }
+
+    .timeline-step-name {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .timeline-step-time {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .timeline-step-g {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Summary stat strip */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-box {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface-well);
+      box-shadow: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+      border: 1px solid rgba(255, 250, 240, 0.4);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Progress bar */
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-well);
+      box-shadow: inset 3px 3px 6px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+      overflow: hidden;
+      margin-top: 8px;
+      padding: 2px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width var(--t-data), background-color 420ms var(--ease-silk);
+    }
+
+    .meter-fill.warn {
+      background: var(--accent);
+    }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .pill-btn {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-clay);
+      border: 1px solid var(--border);
+      box-shadow: 4px 4px 8px var(--neu-dark), -3px -3px 7px var(--neu-light);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: transform 300ms var(--ease-squash), background-color 220ms ease, color 220ms ease;
+    }
+    .pill-btn:active { transform: scaleX(1.03) scaleY(0.94); }
+
+    .pill-btn.active {
+      background: var(--accent-deep);
+      color: #FFFFFF;
+      border-color: var(--accent-deep);
+    }
+
+    .pill-btn.emerald.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    /* SVG Brewing Control Chart */
+    .chart-shell {
+      width: 100%;
+      background: var(--surface-well);
+      box-shadow: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+      border: 1px solid rgba(255, 250, 240, 0.45);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Item Lists (Logs, Recipes, Beans, Gear) */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-card {
+      padding: 15px;
+      border-radius: 16px;
+      background: var(--surface-clay);
+      border: 1px solid var(--border);
+      box-shadow: 5px 5px 10px var(--neu-dark), -4px -4px 9px var(--neu-light);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      contain: layout style;
+      transition: transform 300ms var(--ease-silk);
+    }
+
+    .item-card.low-stock {
+      border-color: var(--accent);
+      background: #FBF1EB;
+    }
+
+    .item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-col {
+      padding: 12px;
+      border-radius: 12px;
+      background: #FBF8F2;
+      border: 1px solid var(--border);
+    }
+
+    .kv-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+
+    .kv-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed rgba(173, 157, 134, 0.45);
+      padding-bottom: 4px;
+    }
+
+    /* Chat AI */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-well);
+      box-shadow: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+      border: 1px solid rgba(255, 250, 240, 0.45);
+      min-height: 200px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent-deep);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+      animation: msgInUser 380ms var(--ease-silk) both;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--surface-ivory);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      animation: msgInAi 400ms var(--ease-silk) both;
+    }
+
+    .msg-role {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.78;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: flex-end;
+    }
+
+    .chat-form textarea {
+      min-height: 46px;
+      max-height: 120px;
+    }
+
+    /* Floating Bottom Dock: matte convex, zero recessed well, zero glossy border */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .dock {
+      position: relative;
+      pointer-events: auto;
+      width: 100%;
+      max-width: 540px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 7px;
+      border-radius: 22px;
+      background: var(--surface-clay);
+      border: 1px solid var(--border);
+      box-shadow: 7px 7px 16px rgba(134, 117, 92, 0.36), -5px -5px 12px var(--neu-light);
+    }
+
+    .dock-indicator {
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      left: 7px;
+      width: calc((100% - 14px - 16px) / 5);
+      border-radius: 15px;
+      background: var(--accent-deep);
+      box-shadow: 0 5px 12px rgba(181, 67, 27, 0.28);
+      transition: transform 420ms cubic-bezier(0.22, 1.18, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 280ms ease;
+    }
+
+    .dock-btn.active {
+      color: #FFFFFF;
+    }
+
+    /* Follow-through: pill arrives first, icon lifts +45ms, label settles +85ms */
+    .dock-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      transition: transform 420ms cubic-bezier(0.34, 1.38, 0.64, 1) 45ms;
+    }
+
+    .dock-btn span {
+      display: inline-block;
+      transition: transform 420ms cubic-bezier(0.34, 1.32, 0.64, 1) 85ms;
+    }
+
+    .dock-btn.active svg {
+      transform: translate3d(0, -2px, 0) scale(1.1);
+    }
+
+    .dock-btn.active span {
+      transform: translate3d(0, -1px, 0);
+    }
+
+    /* Modal / Drawer: paired backdrop + sheet with smooth open and close */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 24, 0.42);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 380ms var(--ease-silk), visibility 380ms var(--ease-silk);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface-ivory);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(30, 27, 24, 0.3);
+      padding: 20px;
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.96);
+      transition: transform 420ms var(--ease-silk), opacity 360ms var(--ease-silk);
+    }
+
+    .modal-backdrop.open .modal-card {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Toast: gentle float-in and float-out */
+    .toast-host {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      max-width: 420px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px rgba(30, 27, 24, 0.24);
+      opacity: 0;
+      transform: translate3d(0, -10px, 0) scale(0.96);
+      transition: opacity 360ms var(--ease-silk), transform 380ms var(--ease-silk);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Smooth SCA Chart active dot glide + motion trail */
+    .sca-active-dot {
+      transition: transform 460ms var(--ease-silk);
+    }
+    .sca-trail-1 {
+      transition: transform 560ms var(--ease-silk) 40ms;
+    }
+    .sca-trail-2 {
+      transition: transform 660ms var(--ease-silk) 90ms;
+    }
+
+    .toast.success {
+      background: var(--emerald-deep);
+    }
+
+    .toast.warn {
+      background: var(--accent-deep);
+    }
+
+    .notice-box {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #FBF4EC;
+      border: 1px solid rgba(217, 93, 48, 0.32);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash / Loading Screen -->
+  <div class="splash" id="app-splash" aria-label="Memuat Brew Logic">
+    <div class="splash-emblem" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+        <path class="splash-steam" d="M6 2v3"/>
+        <path class="splash-steam" d="M10 2v3" style="animation-delay:0.25s"/>
+        <path class="splash-steam" d="M14 2v3" style="animation-delay:0.5s"/>
+      </svg>
+    </div>
+    <div class="font-display splash-title">Brew Logic</div>
+    <div class="splash-sub">Kopikir Coffee v2</div>
+    <div class="splash-bar-track"><div class="splash-bar-fill" id="splash-bar-fill"></div></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Brew Logic</h1>
+          <div class="brand-sub">Kopikir Coffee v2</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="caffeine-chip tabular" id="btn-header-caffeine" title="Lihat ringkasan kafein harian">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/>
+          </svg>
+          <span>Kafein: <strong id="header-caffeine-val">0 mg</strong></span>
+        </button>
+        <button type="button" class="btn btn-icon" id="btn-mute" aria-label="Matikan atau nyalakan suara" aria-pressed="false" title="Suara cue">
+          <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: SEDUH -->
+      <section id="panel-seduh" class="tab-panel active" aria-labelledby="tab-btn-seduh">
+        <div class="bento-grid bento-seduh">
+          <!-- Calibration Card -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Kalibrasi Seduh</h2>
+                
+              </div>
+              <span class="badge badge-accent" id="seduh-active-badge">V60</span>
+            </div>
+
+            <div class="preset-row" role="group" aria-label="Preset metode seduh">
+              <button type="button" class="preset-btn active" data-preset="v60">
+                <span class="preset-btn-title">V60 Filter</span>
+                <span class="preset-btn-sub tabular">15g / 1:16 / 93°C</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="iced">
+                <span class="preset-btn-title">Japanese Iced</span>
+                <span class="preset-btn-sub tabular">20g / 60:40 / 94°C</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="espresso">
+                <span class="preset-btn-title">Espresso</span>
+                <span class="preset-btn-sub tabular">18g / 1:2 / 93°C</span>
+              </button>
+            </div>
+
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="seduh-bean">Biji Kopi</label>
+              <select id="seduh-bean" class="select"></select>
+            </div>
+
+            <div class="grid-3" style="margin-bottom: 10px;">
+              <div class="field">
+                <label for="seduh-dose">Dosis (g)</label>
+                <input id="seduh-dose" type="number" class="input tabular" min="5" max="100" step="0.5" value="15">
+              </div>
+              <div class="field">
+                <label for="seduh-ratio">Rasio (1:X)</label>
+                <input id="seduh-ratio" type="number" class="input tabular" min="1" max="22" step="0.5" value="16">
+              </div>
+              <div class="field">
+                <label for="seduh-water">Air (g)</label>
+                <input id="seduh-water" type="number" class="input tabular" min="15" max="1500" step="1" value="240">
+              </div>
+              <div class="field">
+                <label for="seduh-temp">Suhu (°C)</label>
+                <input id="seduh-temp" type="number" class="input tabular" min="75" max="100" step="1" value="93">
+              </div>
+              <div class="field">
+                <label for="seduh-grind">Gilingan</label>
+                <input id="seduh-grind" type="text" class="input" value="22 klik" placeholder="Contoh: 22 klik">
+              </div>
+              <div class="field">
+                <label for="seduh-target-sec">Target (dtk)</label>
+                <input id="seduh-target-sec" type="number" class="input tabular" min="15" max="600" step="5" value="175">
+              </div>
+            </div>
+
+            <div id="iced-split-box" class="stat-strip" style="display:none; margin-bottom: 10px;">
+              <div class="stat-box">
+                <div class="stat-label">Air Panas (60%)</div>
+                <div class="stat-val tabular" id="iced-hot-g">180 g</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Es Batu (40%)</div>
+                <div class="stat-val tabular" id="iced-cube-g">120 g</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Cairan</div>
+                <div class="stat-val tabular" id="iced-total-g">300 g</div>
+              </div>
+            </div>
+
+            <div class="toggle-row" id="pulse-toggle-wrap">
+              <div>
+                <div class="toggle-label">Tanpa Gooseneck</div>
+                <div class="toggle-sub">4-5 tuangan pulse rapat</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-pulse">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Radial Timer Card -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Timer &amp; Linimasa Tuang</h2>
+                <p class="section-desc tabular" id="timer-target-note">Target 2:45 - 3:00</p>
+              </div>
+              <span class="badge" id="timer-status-badge">Siap</span>
+            </div>
+
+            <div class="timer-wrap">
+              <div class="radial-box">
+                <svg class="radial-svg" viewBox="0 0 220 220" aria-hidden="true">
+                  <circle class="radial-bg" cx="110" cy="110" r="96"></circle>
+                  <circle class="radial-progress" id="radial-progress" cx="110" cy="110" r="96" stroke-dasharray="603.19" stroke-dashoffset="603.19"></circle>
+                </svg>
+                <div class="radial-center">
+                  <div class="timer-digits tabular" id="timer-display">00:00</div>
+                  <div class="timer-phase" id="timer-phase-label">Siap mulai</div>
+                  <div class="timer-target tabular" id="timer-weight-label">Target: 240 g</div>
+                </div>
+              </div>
+
+              <div class="timer-actions">
+                <button type="button" class="btn btn-primary" id="btn-timer-toggle">Mulai</button>
+                <button type="button" class="btn btn-subtle" id="btn-timer-reset">Reset</button>
+                <button type="button" class="btn btn-emerald" id="btn-timer-save">Simpan ke Log</button>
+              </div>
+
+              <ul class="timeline-list" id="pour-timeline" aria-label="Tahapan tuang"></ul>
+            </div>
+          </div>
+
+          <!-- Resting Temperature Estimator -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Pendinginan Air</h2>
+                
+              </div>
+              <span class="badge tabular" id="cool-est-badge">Estimasi</span>
+            </div>
+
+            <div class="grid-3" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="cool-start">Suhu Awal (°C)</label>
+                <input id="cool-start" type="number" class="input tabular" min="90" max="100" step="1" value="99">
+              </div>
+              <div class="field">
+                <label for="cool-target">Target (°C)</label>
+                <input id="cool-target" type="number" class="input tabular" min="75" max="98" step="1" value="93">
+              </div>
+              <div class="field">
+                <label for="cool-vessel">Wadah</label>
+                <select id="cool-vessel" class="select">
+                  <option value="pot">Panci terbuka</option>
+                  <option value="ceramic">Teko keramik</option>
+                  <option value="glass">Server kaca</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row" style="margin-bottom: 10px;">
+              <div>
+                <div class="toggle-label tabular" id="cool-countdown-display">01:30</div>
+                <div class="toggle-sub tabular" id="cool-desc">99°C ke 93°C</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-primary" id="btn-cool-toggle">Hitung Mundur</button>
+                <button type="button" class="btn btn-sm btn-subtle" id="btn-cool-reset">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Caffeine Calculator -->
+          <div class="card" id="card-caffeine">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Kafein Harian</h2>
+                
+              </div>
+              <span class="badge badge-emerald tabular" id="caff-today-badge">0 / 400 mg</span>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 10px;">
+              <div class="field">
+                <label for="caff-arabica">Arabika (%)</label>
+                <input id="caff-arabica" type="number" class="input tabular" min="0" max="100" step="5" value="100">
+              </div>
+              <div class="field">
+                <label for="caff-robusta">Robusta (%)</label>
+                <input id="caff-robusta" type="number" class="input tabular" min="0" max="100" step="5" value="0" readonly>
+              </div>
+            </div>
+
+            <div class="stat-strip">
+              <div class="stat-box">
+                <div class="stat-label">Seduhan Ini</div>
+                <div class="stat-val tabular" id="caff-brew-mg">180 mg</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Hari Ini</div>
+                <div class="stat-val tabular" id="caff-day-mg">180 mg</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Sisa Batas</div>
+                <div class="stat-val tabular" id="caff-left-mg">220 mg</div>
+              </div>
+            </div>
+
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill" id="caff-meter-fill" style="width: 45%;"></div>
+            </div>
+            <div class="item-meta" style="margin-top: 6px;" id="caff-note">Arabika ~12 mg/g | Robusta ~20 mg/g</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EKSTRAKSI -->
+      <section id="panel-ekstraksi" class="tab-panel" aria-labelledby="tab-btn-ekstraksi">
+        <div class="bento-grid bento-2">
+          <!-- SCA EY% & Brewing Control Chart -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Kalkulator EY% &amp; Grafik SCA</h2>
+                <p class="section-desc tabular">Ideal SCA: EY 18-22% | TDS 1,15-1,45%</p>
+              </div>
+              <span class="badge badge-emerald tabular" id="sca-zone-badge">Ideal</span>
+            </div>
+
+            <div class="grid-3" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="sca-dose">Dosis Kopi (g)</label>
+                <input id="sca-dose" type="number" class="input tabular" min="1" max="100" step="0.5" value="15">
+              </div>
+              <div class="field">
+                <label for="sca-yield">Berat Seduhan (g)</label>
+                <input id="sca-yield" type="number" class="input tabular" min="10" max="1500" step="1" value="240">
+              </div>
+              <div class="field">
+                <label for="sca-tds">TDS (%)</label>
+                <input id="sca-tds" type="number" class="input tabular" min="0.4" max="2.5" step="0.01" value="1.32">
+              </div>
+            </div>
+
+            <div class="stat-strip" style="margin-bottom: 12px;">
+              <div class="stat-box">
+                <div class="stat-label">Extraction Yield</div>
+                <div class="stat-val tabular" id="sca-ey-out">21.12%</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Strength (TDS)</div>
+                <div class="stat-val tabular" id="sca-tds-out">1.32%</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Rasio Hasil</div>
+                <div class="stat-val tabular" id="sca-ratio-out">1:16.0</div>
+              </div>
+            </div>
+
+            <div class="chart-shell">
+              <svg id="sca-chart" class="chart-svg" viewBox="0 0 360 230" role="img" aria-label="Grafik SCA Brewing Control Chart TDS terhadap EY"></svg>
+            </div>
+            <p class="item-meta" id="sca-advice" style="margin: 10px 0 0;"></p>
+          </div>
+
+          <!-- Bypass & Fast TDS Estimator -->
+          <div class="bento-grid" style="gap: 14px; align-content: start;">
+            <div class="card">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">Kalkulator Bypass</h2>
+                  
+                </div>
+              </div>
+              <div class="grid-3" style="margin-bottom: 10px;">
+                <div class="field">
+                  <label for="byp-yield">Berat Awal (g)</label>
+                  <input id="byp-yield" type="number" class="input tabular" min="10" max="1500" step="1" value="200">
+                </div>
+                <div class="field">
+                  <label for="byp-tds-now">TDS Awal (%)</label>
+                  <input id="byp-tds-now" type="number" class="input tabular" min="0.5" max="3" step="0.01" value="1.55">
+                </div>
+                <div class="field">
+                  <label for="byp-tds-target">Target TDS (%)</label>
+                  <input id="byp-tds-target" type="number" class="input tabular" min="0.5" max="2.5" step="0.01" value="1.30">
+                </div>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label tabular" id="byp-result">Tambahkan +38.5 g air panas</div>
+                  <div class="toggle-sub tabular" id="byp-sub">Total 238.5 g (EY% tetap)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">Estimasi TDS Cepat</h2>
+                  
+                </div>
+                <span class="badge badge-accent">Estimasi</span>
+              </div>
+              <div class="grid-3" style="margin-bottom: 10px;">
+                <div class="field">
+                  <label for="est-ratio">Rasio (1:X)</label>
+                  <input id="est-ratio" type="number" class="input tabular" min="10" max="22" step="0.5" value="16">
+                </div>
+                <div class="field">
+                  <label for="est-time">Waktu (dtk)</label>
+                  <input id="est-time" type="number" class="input tabular" min="60" max="360" step="5" value="168">
+                </div>
+                <div class="field">
+                  <label for="est-taste">Persepsi Rasa</label>
+                  <select id="est-taste" class="select">
+                    <option value="sour">Asam tajam</option>
+                    <option value="balanced" selected>Seimbang</option>
+                    <option value="bitter">Pahit sepet</option>
+                  </select>
+                </div>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label tabular" id="est-tds-out">Estimasi TDS: ~1.30%</div>
+                  <div class="toggle-sub">Perkiraan kasar non-refraktometer</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-emerald" id="btn-apply-est-tds">Pakai ke EY%</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compare 2 Logs -->
+          <div class="card span-2" id="compare-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Bandingkan 2 Seduhan</h2>
+                
+              </div>
+              <button type="button" class="btn btn-sm btn-subtle" id="btn-clear-compare">Reset Pilihan</button>
+            </div>
+            <div id="compare-body"></div>
+          </div>
+
+          <!-- Brew Logs -->
+          <div class="card span-2">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Catatan Seduh</h2>
+                
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-add-log-manual">Catat Manual</button>
+            </div>
+
+            <div class="filter-row" id="log-filter-row">
+              <button type="button" class="pill-btn active" data-log-filter="all">Semua</button>
+              <button type="button" class="pill-btn" data-log-filter="v60">V60</button>
+              <button type="button" class="pill-btn" data-log-filter="iced">Japanese Iced</button>
+              <button type="button" class="pill-btn" data-log-filter="espresso">Espresso</button>
+              <button type="button" class="pill-btn" data-log-filter="milk">Susu / Harian</button>
+            </div>
+
+            <div class="stack-list" id="log-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RESEP -->
+      <section id="panel-resep" class="tab-panel" aria-labelledby="tab-btn-resep">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Daftar Resep</h2>
+              
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-new-recipe">Tambah Resep</button>
+          </div>
+
+          <div class="filter-row" id="recipe-filter-row">
+            <button type="button" class="pill-btn active" data-rec-filter="all">Semua</button>
+            <button type="button" class="pill-btn" data-rec-filter="fav">Favorit</button>
+            <button type="button" class="pill-btn" data-rec-filter="v60">V60</button>
+            <button type="button" class="pill-btn" data-rec-filter="iced">Es Kopi</button>
+            <button type="button" class="pill-btn" data-rec-filter="espresso">Espresso</button>
+            <button type="button" class="pill-btn" data-rec-filter="milk">Susu / Harian</button>
+            <button type="button" class="pill-btn emerald" id="btn-filter-ready" aria-pressed="false">Bisa dibikin sekarang</button>
+          </div>
+
+          <div class="bento-grid bento-2" id="recipe-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GUDANG (INVENTARIS) -->
+      <section id="panel-gudang" class="tab-panel" aria-labelledby="tab-btn-gudang">
+        <div class="bento-grid">
+          <!-- Beans Inventory -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Inventaris Biji Kopi</h2>
+                
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-new-bean">Tambah Biji</button>
+            </div>
+
+            <div class="stat-strip" style="margin-bottom: 14px;">
+              <div class="stat-box">
+                <div class="stat-label">Kantong Aktif</div>
+                <div class="stat-val tabular" id="inv-bean-count">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Sisa Stok</div>
+                <div class="stat-val tabular" id="inv-bean-grams">0 g</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Stok Menipis</div>
+                <div class="stat-val tabular" id="inv-bean-low" style="color: var(--accent-deep);">0</div>
+              </div>
+            </div>
+
+            <div class="bento-grid bento-2" id="bean-list"></div>
+          </div>
+
+          <!-- Gear Inventory -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Inventaris Alat Seduh</h2>
+                
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-new-gear">Tambah Alat</button>
+            </div>
+
+            <div class="bento-grid bento-2" id="gear-list"></div>
+          </div>
+
+          <!-- Backup & Restore -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Cadangan Data</h2>
+                
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <button type="button" class="btn btn-emerald" id="btn-export-json">Ekspor JSON</button>
+              <label class="btn btn-subtle" for="input-import-json" style="cursor:pointer;">
+                Impor JSON
+                <input id="input-import-json" type="file" accept="application/json,.json" class="sr-only">
+              </label>
+              <button type="button" class="btn btn-danger" id="btn-clear-samples">Hapus Data Contoh</button>
+              <span class="item-meta">API Key tidak ikut diekspor.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ASISTEN (CHAT AI) -->
+      <section id="panel-asisten" class="tab-panel" aria-labelledby="tab-btn-asisten">
+        <div class="bento-grid">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Pengaturan API AI</h2>
+                
+              </div>
+              <span class="badge" id="ai-status-badge">Belum diuji</span>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 10px;">
+              <div class="field">
+                <label for="ai-base-url">Base URL</label>
+                <input id="ai-base-url" type="url" class="input" placeholder="https://openrouter.ai/api/v1">
+              </div>
+              <div class="field">
+                <label for="ai-model">Model ID</label>
+                <input id="ai-model" type="text" class="input" placeholder="Contoh: google/gemini-2.5-flash atau openai/gpt-4o-mini">
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="ai-api-key">API Key (lokal browser)</label>
+              <div style="display:flex; gap:8px;">
+                <input id="ai-api-key" type="password" class="input" autocomplete="off" placeholder="Tempel API key Anda di sini">
+                <button type="button" class="btn btn-sm btn-subtle" id="btn-toggle-key">Lihat</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-clear-key">Hapus Key</button>
+              </div>
+            </div>
+
+            <div class="toggle-row" style="margin-bottom: 10px;">
+              <div>
+                <div class="toggle-label">Sertakan Inventaris &amp; Log Terakhir</div>
+                <div class="toggle-sub" id="ai-context-summary">Melampirkan biji aktif, alat aktif, dan 3 log terakhir ke prompt sistem.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-ai-context" checked>
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom: 10px;">
+              <button type="button" class="btn btn-sm btn-emerald" id="btn-save-ai-cfg">Simpan Pengaturan</button>
+              <button type="button" class="btn btn-sm btn-subtle" id="btn-test-ai">Uji Koneksi</button>
+            </div>
+
+            <div class="notice-box">Key disimpan lokal di browser ini saja (endpoint wajib mendukung CORS).</div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Asisten Seduh</h2>
+                
+              </div>
+              <button type="button" class="btn btn-sm btn-subtle" id="btn-clear-chat">Hapus Riwayat</button>
+            </div>
+
+            <div class="filter-row" style="margin-bottom: 10px;">
+              <button type="button" class="pill-btn" data-quick-prompt="resep">Rekomendasi resep dari stok</button>
+              <button type="button" class="pill-btn" data-quick-prompt="koreksi">Perbaiki rasa seduhan terakhir</button>
+              <button type="button" class="pill-btn emerald" id="btn-save-ai-recipe">Simpan balasan jadi resep</button>
+            </div>
+
+            <div class="chat-box" id="chat-messages" aria-live="polite"></div>
+
+            <form class="chat-form" id="chat-form">
+              <label for="chat-input" class="sr-only">Tulis pertanyaan untuk asisten seduh</label>
+              <textarea id="chat-input" class="textarea" rows="1" placeholder="Tulis pertanyaan, misal: Gayo Washed terasa terlalu asam di 2:20..."></textarea>
+              <button type="submit" class="btn btn-primary" id="btn-chat-send">Kirim</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Bottom Dock -->
+  <nav class="dock-wrap" aria-label="Navigasi utama">
+    <div class="dock" role="tablist">
+      <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
+      <button type="button" class="dock-btn active" role="tab" id="tab-btn-seduh" data-tab="seduh" aria-selected="true" aria-controls="panel-seduh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>
+        </svg>
+        <span>Seduh</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" id="tab-btn-ekstraksi" data-tab="ekstraksi" aria-selected="false" aria-controls="panel-ekstraksi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"/><rect x="10" y="7" width="7" height="6" rx="1"/><circle cx="13.5" cy="10" r="1.5"/>
+        </svg>
+        <span>Ekstraksi</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" id="tab-btn-resep" data-tab="resep" aria-selected="false" aria-controls="panel-resep">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8"/><path d="M8 11h6"/>
+        </svg>
+        <span>Resep</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" id="tab-btn-gudang" data-tab="gudang" aria-selected="false" aria-controls="panel-gudang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+        </svg>
+        <span>Gudang</span>
+      </button>
+      <button type="button" class="dock-btn" role="tab" id="tab-btn-asisten" data-tab="asisten" aria-selected="false" aria-controls="panel-asisten">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h5"/>
+        </svg>
+        <span>Asisten</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="section-head" style="margin-bottom: 12px;">
+        <h2 class="section-title" id="modal-title">Form</h2>
+        <button type="button" class="btn btn-icon btn-subtle" id="modal-close" aria-label="Tutup jendela">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Host -->
+  <div class="toast-host" id="toast-host" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'brew_logic_v2';
+      const DAILY_CAFFEINE_LIMIT = 400;
+      const LOW_STOCK_G = 30;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function daysAgoISO(days) {
+        const d = new Date(Date.now() - days * 86400000);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function createDefaultState() {
+        return {
+          version: 2,
+          muted: false,
+          activeTab: 'seduh',
+          aiConfig: {
+            baseUrl: 'https://openrouter.ai/api/v1',
+            model: '',
+            apiKey: '',
+            includeContext: true
+          },
+          beans: [
+            {
+              id: 'bean-1',
+              name: 'Gayo Washed',
+              roastery: 'Kopikir Roastery',
+              process: 'Washed',
+              roastLevel: 'Light-Medium',
+              arabicaPct: 100,
+              roastDate: daysAgoISO(7),
+              initialG: 200,
+              remainingG: 155,
+              notes: 'Gula aren, jeruk manis, bersih'
+            },
+            {
+              id: 'bean-2',
+              name: 'Temanggung Natural',
+              roastery: 'Kopikir Roastery',
+              process: 'Natural',
+              roastLevel: 'Medium',
+              arabicaPct: 100,
+              roastDate: daysAgoISO(12),
+              initialG: 200,
+              remainingG: 24,
+              notes: 'Nangka matang, kakao, body sedang'
+            }
+          ],
+          gear: [
+            {
+              id: 'gear-1',
+              name: 'V60 02 Resin',
+              category: 'dripper',
+              status: 'aktif',
+              qty: 1,
+              note: 'Pakai kertas filter putih 02'
+            },
+            {
+              id: 'gear-2',
+              name: 'Grinder Manual Burr Baja',
+              category: 'grinder',
+              status: 'aktif',
+              qty: 1,
+              note: 'Titik nol di posisi burr rapat penuh, V60 mulai 20-24 klik'
+            },
+            {
+              id: 'gear-3',
+              name: 'Timbangan Digital 0.1g',
+              category: 'scale',
+              status: 'aktif',
+              qty: 1,
+              note: 'Kalibrasi aman, baterai penuh'
+            },
+            {
+              id: 'gear-4',
+              name: 'Kertas Filter V60 02',
+              category: 'consumable',
+              status: 'aktif',
+              qty: 42,
+              note: 'Bilas air panas sebelum seduh'
+            },
+            {
+              id: 'gear-5',
+              name: 'Server Kaca 500 ml',
+              category: 'server',
+              status: 'aktif',
+              qty: 1,
+              note: 'Cocok untuk V60 dan Japanese Iced'
+            }
+          ],
+          recipes: [
+            {
+              id: 'rec-v60-std',
+              name: 'V60 Harian Seimbang',
+              method: 'v60',
+              doseG: 15,
+              ratio: 16,
+              tempC: 93,
+              grind: '22 klik',
+              favorite: true,
+              notes: 'Manis gula aren dengan keasaman rapi. Target selesai 2:45-3:00.',
+              steps: [
+                { label: 'Blooming', targetG: 45, startSec: 0, endSec: 40 },
+                { label: 'Tuang 1', targetG: 140, startSec: 40, endSec: 75 },
+                { label: 'Tuang 2', targetG: 240, startSec: 75, endSec: 110 }
+              ]
+            },
+            {
+              id: 'rec-iced-6040',
+              name: 'Japanese Iced 60/40 Cerah',
+              method: 'iced',
+              doseG: 20,
+              ratio: 15,
+              tempC: 94,
+              grind: '20 klik',
+              favorite: true,
+              notes: '180 g air panas dan 120 g es batu di server. Aduk setelah selesai.',
+              steps: [
+                { label: 'Blooming', targetG: 40, startSec: 0, endSec: 35 },
+                { label: 'Tuang Lanjutan', targetG: 180, startSec: 35, endSec: 90 }
+              ]
+            },
+            {
+              id: 'rec-esp-dial',
+              name: 'Espresso Dial-In 1:2',
+              method: 'espresso',
+              doseG: 18,
+              ratio: 2,
+              tempC: 93,
+              grind: 'Halus (Espresso)',
+              favorite: false,
+              notes: 'Target 36 g dalam 25-30 detik. Koreksi gilingan jika terlalu cepat.',
+              steps: [
+                { label: 'Pre-infusion', targetG: 4, startSec: 0, endSec: 6 },
+                { label: 'Ekstraksi Utama', targetG: 36, startSec: 6, endSec: 28 }
+              ]
+            },
+            {
+              id: 'rec-milk-daily',
+              name: 'Es Kopi Susu Gula Aren',
+              method: 'milk',
+              doseG: 18,
+              ratio: 2,
+              tempC: 93,
+              grind: 'Halus (Espresso)',
+              favorite: false,
+              notes: 'Campur 36 g espresso dengan 120 ml susu dingin, 20 g sirup gula aren, dan es batu.',
+              steps: [
+                { label: 'Ekstraksi Espresso', targetG: 36, startSec: 0, endSec: 28 }
+              ]
+            }
+          ],
+          logs: [
+            {
+              id: 'log-1',
+              date: todayISO(),
+              beanId: 'bean-1',
+              method: 'v60',
+              grind: '22 klik',
+              tempC: 93,
+              doseG: 15,
+              yieldG: 240,
+              durationSec: 168,
+              tdsPct: 1.32,
+              eyPct: 21.12,
+              caffeineMg: 180,
+              rating: 4,
+              notes: 'Manis gula aren, keasaman bersih.'
+            },
+            {
+              id: 'log-2',
+              date: daysAgoISO(1),
+              beanId: 'bean-1',
+              method: 'v60',
+              grind: '24 klik',
+              tempC: 92,
+              doseG: 15,
+              yieldG: 240,
+              durationSec: 145,
+              tdsPct: 1.14,
+              eyPct: 18.24,
+              caffeineMg: 180,
+              rating: 3,
+              notes: 'Sedikit tipis dan asam di akhir, perlu diperhalus 2 klik.'
+            }
+          ],
+          chatHistory: [],
+          sampleCleared: false,
+          session: {
+            preset: 'v60',
+            method: 'v60',
+            beanId: 'bean-1',
+            doseG: 15,
+            ratio: 16,
+            waterG: 240,
+            tempC: 93,
+            grind: '22 klik',
+            targetSec: 175,
+            pulseMode: false,
+            customSteps: null,
+            activeBadge: 'V60',
+            targetNote: 'Target 2:45 - 3:00',
+            timerRunning: false,
+            timerAccumMs: 0,
+            timerStartEpoch: 0,
+            coolStart: 99,
+            coolTarget: 93,
+            coolVessel: 'pot',
+            caffArabica: 100,
+            scaDose: 15,
+            scaYield: 240,
+            scaTds: 1.32,
+            bypYield: 200,
+            bypTdsNow: 1.55,
+            bypTdsTarget: 1.30,
+            estRatio: 16,
+            estTime: 168,
+            estTaste: 'balanced',
+            logFilter: 'all',
+            compareIds: [],
+            recipeFilter: 'all',
+            recipeReadyOnly: false,
+            chatDraft: ''
+          }
+        };
+      }
+
+      /* Safe storage wrapper for private browsing fallback */
+      const memoryFallback = { raw: null };
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createDefaultState();
+          const def = createDefaultState();
+          return {
+            version: 2,
+            muted: Boolean(parsed.muted),
+            activeTab: ['seduh', 'ekstraksi', 'resep', 'gudang', 'asisten'].includes(parsed.activeTab) ? parsed.activeTab : 'seduh',
+            aiConfig: Object.assign({}, def.aiConfig, parsed.aiConfig || {}),
+            beans: Array.isArray(parsed.beans) ? parsed.beans : def.beans,
+            gear: Array.isArray(parsed.gear) ? parsed.gear : def.gear,
+            recipes: Array.isArray(parsed.recipes) ? parsed.recipes : def.recipes,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : def.logs,
+            chatHistory: Array.isArray(parsed.chatHistory) ? parsed.chatHistory : [],
+            sampleCleared: Boolean(parsed.sampleCleared),
+            session: Object.assign({}, def.session, parsed.session || {})
+          };
+        } catch (err) {
+          if (memoryFallback.raw) {
+            try { return JSON.parse(memoryFallback.raw); } catch (_) { return createDefaultState(); }
+          }
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        const serialized = JSON.stringify(state);
+        memoryFallback.raw = serialized;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (_) {
+          /* Private mode fallback keeps state in memory */
+        }
+      }
+
+      /* Pure Web Audio API synthesis (initialized on first user gesture) */
+      const Sound = {
+        ctx: null,
+        ensure() {
+          if (state.muted) return null;
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            this.ctx = new Ctx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        tone(freq, duration, type, gainPeak, delaySec) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + (delaySec || 0);
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1800, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak || 0.08, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+        click() {
+          this.tone(520, 0.055, 'triangle', 0.05, 0);
+        },
+        phase() {
+          this.tone(587.33, 0.14, 'sine', 0.09, 0);
+          this.tone(880, 0.22, 'sine', 0.09, 0.12);
+        },
+        complete() {
+          this.tone(523.25, 0.18, 'sine', 0.09, 0);
+          this.tone(659.25, 0.18, 'sine', 0.09, 0.14);
+          this.tone(783.99, 0.34, 'sine', 0.1, 0.28);
+        }
+      };
+
+      /* UI Helpers */
+      function $(id) { return document.getElementById(id); }
+
+      function showToast(message, variant) {
+        const host = $('toast-host');
+        const el = document.createElement('div');
+        el.className = 'toast' + (variant ? ' ' + variant : '');
+        el.textContent = message;
+        host.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 380);
+        }, 2900);
+      }
+
+      function formatTime(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${mm}:${ss}`;
+      }
+
+      function uid(prefix) {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function methodLabel(m) {
+        const map = { v60: 'V60', iced: 'Japanese Iced', espresso: 'Espresso', milk: 'Susu / Harian' };
+        return map[m] || m;
+      }
+
+      function daysOffRoast(roastDate) {
+        if (!roastDate) return null;
+        const t = new Date(roastDate + 'T00:00:00');
+        if (Number.isNaN(t.getTime())) return null;
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.max(0, Math.round((todayMidnight - t) / 86400000));
+      }
+
+      function degassingLabel(days) {
+        if (days === null) return 'Tanggal roast belum diisi';
+        if (days <= 3) return `${days} hari (masih degassing aktif)`;
+        if (days <= 21) return `${days} hari (jendela optimal)`;
+        return `${days} hari (aroma mulai melandai)`;
+      }
+
+      function calcCaffeineMg(doseG, arabicaPct) {
+        const dose = Math.max(0, Number(doseG) || 0);
+        const ar = Math.min(100, Math.max(0, Number(arabicaPct) || 0)) / 100;
+        const rob = 1 - ar;
+        return Math.round(dose * (ar * 12 + rob * 20));
+      }
+
+      function getTodayCaffeineMg() {
+        const t = todayISO();
+        return state.logs
+          .filter((l) => l.date === t)
+          .reduce((acc, l) => acc + (Number(l.caffeineMg) || 0), 0);
+      }
+
+      /* Modal System */
+      const Modal = {
+        open(title, contentNode) {
+          $('modal-title').textContent = title;
+          const body = $('modal-body');
+          body.innerHTML = '';
+          body.appendChild(contentNode);
+          $('modal-backdrop').classList.add('open');
+        },
+        close() {
+          $('modal-backdrop').classList.remove('open');
+        }
+      };
+
+      $('modal-close').addEventListener('click', () => { Sound.click(); Modal.close(); });
+      $('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target === $('modal-backdrop')) Modal.close();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $('modal-backdrop').classList.contains('open')) Modal.close();
+      });
+
+      function confirmDialog(title, message, onConfirm) {
+        const wrap = document.createElement('div');
+        const p = document.createElement('p');
+        p.style.margin = '0 0 16px';
+        p.style.color = 'var(--ink-muted)';
+        p.textContent = message;
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.gap = '8px';
+        actions.style.justifyContent = 'flex-end';
+        const btnCancel = document.createElement('button');
+        btnCancel.type = 'button';
+        btnCancel.className = 'btn btn-subtle';
+        btnCancel.textContent = 'Batal';
+        btnCancel.addEventListener('click', () => Modal.close());
+        const btnOk = document.createElement('button');
+        btnOk.type = 'button';
+        btnOk.className = 'btn btn-primary';
+        btnOk.textContent = 'Ya, Lanjutkan';
+        btnOk.addEventListener('click', () => {
+          Modal.close();
+          onConfirm();
+        });
+        actions.append(btnCancel, btnOk);
+        wrap.append(p, actions);
+        Modal.open(title, wrap);
+      }
+
+      /* Navigation & Mute */
+      const TAB_ORDER = ['seduh', 'ekstraksi', 'resep', 'gudang', 'asisten'];
+      let prevTabIdx = -1;
+
+      function updateDockIndicator(idx) {
+        const ind = $('dock-indicator');
+        if (!ind) return;
+        const pct = idx * 100;
+        const gapPx = idx * 4;
+        ind.style.transform = `translate3d(calc(${pct}% + ${gapPx}px), 0, 0)`;
+      }
+
+      function runTabStagger(panel) {
+        const cards = Array.from(panel.querySelectorAll('.card'));
+        const items = cards.length <= 1 ? Array.from(panel.querySelectorAll('.item-card')).slice(0, 5) : [];
+        const targets = cards.concat(items).slice(0, 6);
+        targets.forEach((el, idx) => {
+          el.classList.remove('stagger-el');
+          el.style.setProperty('--st-delay', `${idx * 105}ms`);
+        });
+        requestAnimationFrame(() => {
+          targets.forEach((el) => el.classList.add('stagger-el'));
+        });
+      }
+
+      function setActiveTab(tab) {
+        const nextIdx = Math.max(0, TAB_ORDER.indexOf(tab));
+        prevTabIdx = nextIdx;
+        state.activeTab = tab;
+
+        updateDockIndicator(nextIdx);
+        document.querySelectorAll('.dock-btn').forEach((b) => {
+          const isAct = b.dataset.tab === tab;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          const isTarget = p.id === `panel-${tab}`;
+          p.classList.toggle('active', isTarget);
+          if (isTarget) runTabStagger(p);
+        });
+
+        /* Defer storage write & secondary chart/summary updates after frame 1 */
+        setTimeout(() => {
+          saveState();
+          if (tab === 'ekstraksi') renderSCAChart();
+          if (tab === 'asisten') renderAiContextSummary();
+        }, 0);
+      }
+
+      document.querySelectorAll('.dock-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          setActiveTab(btn.dataset.tab);
+        });
+      });
+
+      function renderMute() {
+        const btn = $('btn-mute');
+        btn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+        $('icon-sound-on').style.display = state.muted ? 'none' : 'block';
+        $('icon-sound-off').style.display = state.muted ? 'block' : 'none';
+      }
+
+      $('btn-mute').addEventListener('click', () => {
+        state.muted = !state.muted;
+        saveState();
+        renderMute();
+        if (!state.muted) Sound.click();
+        showToast(state.muted ? 'Suara cue dimatikan' : 'Suara cue aktif');
+      });
+
+      $('btn-header-caffeine').addEventListener('click', () => {
+        Sound.click();
+        setActiveTab('seduh');
+        $('card-caffeine').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      /* =====================================================================
+         TAB 1: SEDUH (PRESETS, TIMER, PULSE MODE, COOLING, CAFFEINE)
+         ===================================================================== */
+      const PRESETS = {
+        v60: {
+          method: 'v60',
+          label: 'V60',
+          doseG: 15,
+          ratio: 16,
+          tempC: 93,
+          grind: '22 klik',
+          targetSec: 175,
+          targetNote: 'Target 2:45 - 3:00'
+        },
+        iced: {
+          method: 'iced',
+          label: 'Japanese Iced 60/40',
+          doseG: 20,
+          ratio: 15,
+          tempC: 94,
+          grind: '20 klik',
+          targetSec: 145,
+          targetNote: 'Target 2:15 - 2:30 (60% air, 40% es)'
+        },
+        espresso: {
+          method: 'espresso',
+          label: 'Espresso',
+          doseG: 18,
+          ratio: 2,
+          tempC: 93,
+          grind: 'Halus (Espresso)',
+          targetSec: 28,
+          targetNote: 'Target 25 - 30 detik'
+        }
+      };
+
+      const brewSession = {
+        method: 'v60',
+        customSteps: null,
+        running: false,
+        accumulatedMs: 0,
+        startPerf: 0,
+        startEpoch: 0,
+        lastPhaseIdx: -1,
+        completedCuePlayed: false,
+        rafId: null
+      };
+
+      function buildSteps() {
+        const dose = Math.max(5, Number($('seduh-dose').value) || 15);
+        const totalLiquid = Math.max(15, Number($('seduh-water').value) || 240);
+        const pulseMode = $('toggle-pulse').checked;
+
+        if (brewSession.customSteps && !pulseMode) {
+          return brewSession.customSteps;
+        }
+
+        if (brewSession.method === 'espresso' || brewSession.method === 'milk') {
+          return [
+            { label: 'Pre-infusion', targetG: Math.round(totalLiquid * 0.12), startSec: 0, endSec: 6 },
+            { label: 'Ekstraksi Utama', targetG: Math.round(totalLiquid), startSec: 6, endSec: Math.max(20, Number($('seduh-target-sec').value) || 28) }
+          ];
+        }
+
+        if (brewSession.method === 'iced') {
+          const hotWater = Math.round(totalLiquid * 0.6);
+          const bloom = Math.round(dose * 2);
+          if (pulseMode) {
+            const rem = Math.max(10, hotWater - bloom);
+            return [
+              { label: 'Blooming', targetG: bloom, startSec: 0, endSec: 30 },
+              { label: 'Pulse 1', targetG: Math.round(bloom + rem * 0.34), startSec: 30, endSec: 50 },
+              { label: 'Pulse 2', targetG: Math.round(bloom + rem * 0.67), startSec: 50, endSec: 70 },
+              { label: 'Pulse 3 (Akhir)', targetG: hotWater, startSec: 70, endSec: 95 }
+            ];
+          }
+          return [
+            { label: 'Blooming', targetG: bloom, startSec: 0, endSec: 35 },
+            { label: 'Tuang Lanjutan (Air Panas)', targetG: hotWater, startSec: 35, endSec: 90 }
+          ];
+        }
+
+        /* V60 default & Pulse & Buffer without gooseneck */
+        const bloom = Math.round(dose * 3);
+        const rem = Math.max(20, totalLiquid - bloom);
+        if (pulseMode) {
+          return [
+            { label: 'Blooming', targetG: bloom, startSec: 0, endSec: 35 },
+            { label: 'Pulse 1', targetG: Math.round(bloom + rem * 0.25), startSec: 35, endSec: 55 },
+            { label: 'Pulse 2', targetG: Math.round(bloom + rem * 0.50), startSec: 55, endSec: 75 },
+            { label: 'Pulse 3', targetG: Math.round(bloom + rem * 0.75), startSec: 75, endSec: 95 },
+            { label: 'Pulse 4 (Akhir)', targetG: Math.round(totalLiquid), startSec: 95, endSec: 120 }
+          ];
+        }
+        return [
+          { label: 'Blooming', targetG: bloom, startSec: 0, endSec: 40 },
+          { label: 'Tuang 1', targetG: Math.round(bloom + rem * (95 / 195)), startSec: 40, endSec: 75 },
+          { label: 'Tuang 2', targetG: Math.round(totalLiquid), startSec: 75, endSec: 110 }
+        ];
+      }
+
+      function getElapsedMs() {
+        if (!brewSession.running) return brewSession.accumulatedMs;
+        const perfDelta = performance.now() - brewSession.startPerf;
+        const epochDelta = Date.now() - brewSession.startEpoch;
+        /* If mobile browser froze performance.now during deep sleep, epochDelta catches up accurately */
+        const delta = Math.abs(epochDelta - perfDelta) > 1500 ? Math.max(perfDelta, epochDelta) : perfDelta;
+        return brewSession.accumulatedMs + Math.max(0, delta);
+      }
+
+      let lastTimelineSig = '';
+      function renderTimeline(elapsedSec) {
+        const steps = buildSteps();
+        const list = $('pour-timeline');
+        const sig = JSON.stringify(steps);
+
+        if (sig !== lastTimelineSig) {
+          lastTimelineSig = sig;
+          list.innerHTML = '';
+          steps.forEach((step) => {
+            const li = document.createElement('li');
+            li.className = 'timeline-item';
+            const left = document.createElement('div');
+            const name = document.createElement('div');
+            name.className = 'timeline-step-name';
+            name.textContent = step.label;
+            const time = document.createElement('div');
+            time.className = 'timeline-step-time tabular';
+            time.textContent = `${formatTime(step.startSec)} - ${formatTime(step.endSec)}`;
+            left.append(name, time);
+            const right = document.createElement('div');
+            right.className = 'timeline-step-g tabular';
+            right.textContent = `${step.targetG} g`;
+            li.append(left, right);
+            list.appendChild(li);
+          });
+        }
+
+        let activeIdx = -1;
+        const rows = list.children;
+        const hasStarted = brewSession.accumulatedMs + (brewSession.running ? 1 : 0) > 0;
+        steps.forEach((step, idx) => {
+          const isDone = elapsedSec >= step.endSec && hasStarted;
+          const isActive = elapsedSec >= step.startSec && elapsedSec < step.endSec && (brewSession.running || elapsedSec > 0);
+          if (isActive) activeIdx = idx;
+          if (rows[idx]) {
+            rows[idx].classList.toggle('active', isActive);
+            rows[idx].classList.toggle('done', !isActive && isDone);
+          }
+        });
+
+        return { steps, activeIdx };
+      }
+
+      function updateTimerUI() {
+        const elapsedSec = getElapsedMs() / 1000;
+        const targetSec = Math.max(15, Number($('seduh-target-sec').value) || 175);
+        const totalWater = Math.round(Number($('seduh-water').value) || 240);
+        const pourTarget = brewSession.method === 'iced' ? Math.round(totalWater * 0.6) : totalWater;
+
+        $('timer-display').textContent = formatTime(elapsedSec);
+
+        const ratio = Math.min(1, elapsedSec / targetSec);
+        const offset = RING_CIRCUMFERENCE * (1 - ratio);
+        const ring = $('radial-progress');
+        ring.style.strokeDashoffset = offset.toFixed(2);
+        ring.classList.toggle('done', elapsedSec >= targetSec);
+
+        const { steps, activeIdx } = renderTimeline(elapsedSec);
+
+        if (elapsedSec === 0 && !brewSession.running) {
+          $('timer-phase-label').textContent = 'Siap mulai';
+          $('timer-weight-label').textContent = `Target tuang: ${pourTarget} g`;
+          $('timer-status-badge').textContent = 'Siap';
+          $('timer-status-badge').className = 'badge';
+        } else if (elapsedSec >= targetSec) {
+          $('timer-phase-label').textContent = 'Target waktu tercapai';
+          $('timer-weight-label').textContent = `Total: ${pourTarget} g`;
+          $('timer-status-badge').textContent = 'Selesai';
+          $('timer-status-badge').className = 'badge badge-emerald';
+          if (brewSession.running && !brewSession.completedCuePlayed) {
+            brewSession.completedCuePlayed = true;
+            Sound.complete();
+          }
+        } else if (activeIdx !== -1) {
+          const cur = steps[activeIdx];
+          $('timer-phase-label').textContent = cur.label;
+          $('timer-weight-label').textContent = `Tuang ke ${cur.targetG} g`;
+          $('timer-status-badge').textContent = brewSession.running ? 'Berjalan' : 'Dijeda';
+          $('timer-status-badge').className = 'badge badge-accent';
+          if (brewSession.running && activeIdx !== brewSession.lastPhaseIdx && activeIdx > 0) {
+            Sound.phase();
+            const rc = document.querySelector('.radial-center');
+            if (rc) {
+              rc.classList.remove('phase-bump');
+              void rc.offsetWidth;
+              rc.classList.add('phase-bump');
+            }
+          }
+          brewSession.lastPhaseIdx = activeIdx;
+        } else {
+          $('timer-phase-label').textContent = 'Drawdown / Tunggu tiris';
+          $('timer-weight-label').textContent = `Target: ${pourTarget} g`;
+          $('timer-status-badge').textContent = brewSession.running ? 'Berjalan' : 'Dijeda';
+          $('timer-status-badge').className = 'badge badge-accent';
+        }
+      }
+
+      function timerLoop() {
+        updateTimerUI();
+        if (brewSession.running) {
+          brewSession.rafId = requestAnimationFrame(timerLoop);
+        }
+      }
+
+      function toggleBrewTimer() {
+        Sound.click();
+        if (brewSession.running) {
+          brewSession.accumulatedMs = getElapsedMs();
+          brewSession.running = false;
+          if (brewSession.rafId) cancelAnimationFrame(brewSession.rafId);
+          $('btn-timer-toggle').textContent = 'Lanjutkan';
+          updateTimerUI();
+        } else {
+          brewSession.startPerf = performance.now();
+          brewSession.startEpoch = Date.now();
+          brewSession.running = true;
+          $('btn-timer-toggle').textContent = 'Jeda';
+          timerLoop();
+        }
+      }
+
+      function resetBrewTimer() {
+        Sound.click();
+        brewSession.running = false;
+        brewSession.accumulatedMs = 0;
+        brewSession.lastPhaseIdx = -1;
+        brewSession.completedCuePlayed = false;
+        if (brewSession.rafId) cancelAnimationFrame(brewSession.rafId);
+        $('btn-timer-toggle').textContent = 'Mulai';
+        updateTimerUI();
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && brewSession.running) {
+          updateTimerUI();
+        }
+      });
+
+      function syncBrewDerived(source) {
+        const dose = Math.max(5, Number($('seduh-dose').value) || 15);
+        let ratio = Math.max(1, Number($('seduh-ratio').value) || 16);
+        let water = Math.max(15, Number($('seduh-water').value) || 240);
+
+        if (source === 'water') {
+          ratio = Number((water / dose).toFixed(1));
+          $('seduh-ratio').value = ratio;
+        } else {
+          water = Math.round(dose * ratio);
+          $('seduh-water').value = water;
+        }
+
+        const isIced = brewSession.method === 'iced';
+        $('iced-split-box').style.display = isIced ? 'grid' : 'none';
+        if (isIced) {
+          const hotG = Math.round(water * 0.6);
+          const iceG = Math.max(0, water - hotG);
+          $('iced-hot-g').textContent = `${hotG} g`;
+          $('iced-cube-g').textContent = `${iceG} g`;
+          $('iced-total-g').textContent = `${water} g`;
+        }
+
+        const allowPulse = brewSession.method === 'v60' || brewSession.method === 'iced';
+        $('pulse-toggle-wrap').style.display = allowPulse ? 'flex' : 'none';
+        if (!allowPulse) $('toggle-pulse').checked = false;
+
+        $('cool-target').value = Math.min(98, Math.max(75, Number($('seduh-temp').value) || 93));
+        updateCoolingEstimate();
+        updateCaffeineCard();
+        updateTimerUI();
+      }
+
+      function applyPreset(key) {
+        const p = PRESETS[key] || PRESETS.v60;
+        brewSession.method = p.method;
+        brewSession.customSteps = null;
+        $('seduh-dose').value = p.doseG;
+        $('seduh-ratio').value = p.ratio;
+        $('seduh-water').value = Math.round(p.doseG * p.ratio);
+        $('seduh-temp').value = p.tempC;
+        $('seduh-grind').value = p.grind;
+        $('seduh-target-sec').value = p.targetSec;
+        $('seduh-active-badge').textContent = p.label;
+        $('timer-target-note').textContent = p.targetNote;
+
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === key);
+        });
+        resetBrewTimer();
+        syncBrewDerived('dose');
+      }
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      $('seduh-dose').addEventListener('input', () => { brewSession.customSteps = null; syncBrewDerived('dose'); });
+      $('seduh-ratio').addEventListener('input', () => { brewSession.customSteps = null; syncBrewDerived('ratio'); });
+      $('seduh-water').addEventListener('input', () => { brewSession.customSteps = null; syncBrewDerived('water'); });
+      $('seduh-temp').addEventListener('input', () => syncBrewDerived('temp'));
+      $('seduh-target-sec').addEventListener('input', () => updateTimerUI());
+      $('toggle-pulse').addEventListener('change', () => { Sound.click(); updateTimerUI(); });
+      $('btn-timer-toggle').addEventListener('click', toggleBrewTimer);
+      $('btn-timer-reset').addEventListener('click', resetBrewTimer);
+
+      function renderBeanSelect() {
+        const sel = $('seduh-bean');
+        const prev = sel.value;
+        sel.innerHTML = '';
+        if (state.beans.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Belum ada biji di Gudang';
+          sel.appendChild(opt);
+          return;
+        }
+        state.beans.forEach((b) => {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = `${b.name} (${b.roastery}) - sisa ${b.remainingG} g`;
+          sel.appendChild(opt);
+        });
+        if (prev && state.beans.some((b) => b.id === prev)) {
+          sel.value = prev;
+        }
+        syncBeanToCaffeine();
+      }
+
+      function syncBeanToCaffeine() {
+        const bean = state.beans.find((b) => b.id === $('seduh-bean').value);
+        if (bean) {
+          $('caff-arabica').value = Number(bean.arabicaPct ?? 100);
+          $('caff-robusta').value = 100 - Number($('caff-arabica').value);
+        }
+        updateCaffeineCard();
+      }
+
+      $('seduh-bean').addEventListener('change', syncBeanToCaffeine);
+
+      /* Resting Temperature Estimator */
+      const coolTimer = {
+        running: false,
+        totalSec: 90,
+        remainingMs: 90000,
+        lastPerf: 0,
+        intervalId: null
+      };
+
+      function calcCoolingSeconds() {
+        const startT = Math.min(100, Math.max(80, Number($('cool-start').value) || 99));
+        const targetT = Math.min(startT, Math.max(70, Number($('cool-target').value) || 93));
+        const vessel = $('cool-vessel').value;
+        const delta = Math.max(0, startT - targetT);
+        /* Approximate seconds per 1°C drop in typical kitchen ambient (~26°C) */
+        const secPerDeg = vessel === 'pot' ? 14 : vessel === 'glass' ? 19 : 24;
+        return Math.round(delta * secPerDeg);
+      }
+
+      function updateCoolingEstimate() {
+        const sec = calcCoolingSeconds();
+        coolTimer.totalSec = sec;
+        if (!coolTimer.running) {
+          coolTimer.remainingMs = sec * 1000;
+          $('cool-countdown-display').textContent = formatTime(sec);
+        }
+        $('cool-desc').textContent = sec === 0
+          ? 'Suhu awal sudah di target atau lebih rendah.'
+          : `${$('cool-start').value}°C ke ${$('cool-target').value}°C`;
+      }
+
+      function stopCoolTimer() {
+        coolTimer.running = false;
+        if (coolTimer.intervalId) clearInterval(coolTimer.intervalId);
+        coolTimer.intervalId = null;
+        $('btn-cool-toggle').textContent = 'Hitung Mundur';
+      }
+
+      $('btn-cool-toggle').addEventListener('click', () => {
+        Sound.click();
+        if (coolTimer.running) {
+          stopCoolTimer();
+          return;
+        }
+        if (coolTimer.remainingMs <= 0) {
+          coolTimer.remainingMs = calcCoolingSeconds() * 1000;
+        }
+        if (coolTimer.remainingMs <= 0) {
+          showToast('Suhu sudah sesuai target');
+          return;
+        }
+        coolTimer.running = true;
+        coolTimer.lastPerf = performance.now();
+        $('btn-cool-toggle').textContent = 'Jeda';
+        coolTimer.intervalId = setInterval(() => {
+          const now = performance.now();
+          coolTimer.remainingMs = Math.max(0, coolTimer.remainingMs - (now - coolTimer.lastPerf));
+          coolTimer.lastPerf = now;
+          $('cool-countdown-display').textContent = formatTime(Math.ceil(coolTimer.remainingMs / 1000));
+          if (coolTimer.remainingMs <= 0) {
+            stopCoolTimer();
+            Sound.complete();
+            showToast('Air diperkirakan sudah mencapai suhu target', 'success');
+          }
+        }, 250);
+      });
+
+      $('btn-cool-reset').addEventListener('click', () => {
+        Sound.click();
+        stopCoolTimer();
+        updateCoolingEstimate();
+      });
+
+      ['cool-start', 'cool-target', 'cool-vessel'].forEach((id) => {
+        $(id).addEventListener('input', () => {
+          stopCoolTimer();
+          updateCoolingEstimate();
+        });
+      });
+
+      /* Caffeine Calculator */
+      function updateCaffeineCard() {
+        const dose = Math.max(0, Number($('seduh-dose').value) || 0);
+        const arabica = Math.min(100, Math.max(0, Number($('caff-arabica').value) || 0));
+        $('caff-robusta').value = 100 - arabica;
+        const brewMg = calcCaffeineMg(dose, arabica);
+        const todayMg = getTodayCaffeineMg();
+        const leftMg = Math.max(0, DAILY_CAFFEINE_LIMIT - todayMg);
+        const pct = Math.min(100, Math.round((todayMg / DAILY_CAFFEINE_LIMIT) * 100));
+
+        $('caff-brew-mg').textContent = `${brewMg} mg`;
+        $('caff-day-mg').textContent = `${todayMg} mg`;
+        $('caff-left-mg').textContent = `${leftMg} mg`;
+        $('caff-today-badge').textContent = `${todayMg} / ${DAILY_CAFFEINE_LIMIT} mg`;
+        $('header-caffeine-val').textContent = `${todayMg} mg`;
+
+        const fill = $('caff-meter-fill');
+        fill.style.width = `${pct}%`;
+        fill.classList.toggle('warn', todayMg > DAILY_CAFFEINE_LIMIT * 0.8);
+        $('caff-today-badge').className = 'badge tabular ' + (todayMg > DAILY_CAFFEINE_LIMIT ? 'badge-accent' : 'badge-emerald');
+      }
+
+      $('caff-arabica').addEventListener('input', updateCaffeineCard);
+
+      /* Save Brew to Log (with automatic bean stock deduction) */
+      function openSaveLogModal(prefill) {
+        const p = prefill || {
+          beanId: $('seduh-bean').value,
+          method: brewSession.method,
+          doseG: Number($('seduh-dose').value) || 15,
+          yieldG: Number($('seduh-water').value) || 240,
+          tempC: Number($('seduh-temp').value) || 93,
+          grind: $('seduh-grind').value || '22 klik',
+          durationSec: Math.max(1, Math.round(getElapsedMs() / 1000) || Number($('seduh-target-sec').value) || 165)
+        };
+
+        const form = document.createElement('form');
+        form.className = 'stack-list';
+
+        const beanOptions = state.beans.map((b) =>
+          `<option value="${b.id}" ${b.id === p.beanId ? 'selected' : ''}>${escapeAttr(b.name)} (sisa ${b.remainingG} g)</option>`
+        ).join('');
+
+        form.innerHTML = `
+          <div class="field">
+            <label for="m-log-bean">Biji Kopi</label>
+            <select id="m-log-bean" class="select">${beanOptions || '<option value="">Tanpa biji terdaftar</option>'}</select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="m-log-method">Metode</label>
+              <select id="m-log-method" class="select">
+                <option value="v60" ${p.method === 'v60' ? 'selected' : ''}>V60</option>
+                <option value="iced" ${p.method === 'iced' ? 'selected' : ''}>Japanese Iced</option>
+                <option value="espresso" ${p.method === 'espresso' ? 'selected' : ''}>Espresso</option>
+                <option value="milk" ${p.method === 'milk' ? 'selected' : ''}>Susu / Harian</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-log-rating">Rating (1-5)</label>
+              <select id="m-log-rating" class="select">
+                <option value="5">5 - Sangat pas</option>
+                <option value="4" selected>4 - Enak</option>
+                <option value="3">3 - Cukup</option>
+                <option value="2">2 - Kurang cocok</option>
+                <option value="1">1 - Perlu ubah total</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="m-log-dose">Dosis (g)</label>
+              <input id="m-log-dose" type="number" class="input tabular" step="0.5" min="1" value="${p.doseG}" required>
+            </div>
+            <div class="field">
+              <label for="m-log-yield">Hasil (g)</label>
+              <input id="m-log-yield" type="number" class="input tabular" step="1" min="5" value="${p.yieldG}" required>
+            </div>
+            <div class="field">
+              <label for="m-log-dur">Waktu (dtk)</label>
+              <input id="m-log-dur" type="number" class="input tabular" step="1" min="1" value="${p.durationSec}" required>
+            </div>
+            <div class="field">
+              <label for="m-log-temp">Suhu (°C)</label>
+              <input id="m-log-temp" type="number" class="input tabular" step="1" min="70" max="100" value="${p.tempC}">
+            </div>
+            <div class="field">
+              <label for="m-log-grind">Gilingan</label>
+              <input id="m-log-grind" type="text" class="input" value="${escapeAttr(p.grind)}">
+            </div>
+            <div class="field">
+              <label for="m-log-tds">TDS % (opsional)</label>
+              <input id="m-log-tds" type="number" class="input tabular" step="0.01" min="0" max="20" placeholder="1.32">
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-log-notes">Catatan Rasa</label>
+            <textarea id="m-log-notes" class="textarea" placeholder="Contoh: Manis gula aren, sedikit asam segar di akhir."></textarea>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-subtle" id="m-log-cancel">Batal</button>
+            <button type="submit" class="btn btn-emerald">Simpan Log &amp; Potong Stok</button>
+          </div>
+        `;
+
+        form.querySelector('#m-log-cancel').addEventListener('click', () => Modal.close());
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const beanId = form.querySelector('#m-log-bean').value;
+          const doseG = Number(form.querySelector('#m-log-dose').value) || 0;
+          const yieldG = Number(form.querySelector('#m-log-yield').value) || 0;
+          const durationSec = Number(form.querySelector('#m-log-dur').value) || 0;
+          const tempC = Number(form.querySelector('#m-log-temp').value) || 93;
+          const grind = form.querySelector('#m-log-grind').value.trim();
+          const tdsRaw = form.querySelector('#m-log-tds').value;
+          const tdsPct = tdsRaw !== '' ? Number(tdsRaw) : null;
+          const eyPct = tdsPct !== null && doseG > 0 ? Number(((yieldG * tdsPct) / doseG).toFixed(2)) : null;
+
+          const bean = state.beans.find((b) => b.id === beanId);
+          const arabicaPct = bean ? Number(bean.arabicaPct ?? 100) : Number($('caff-arabica').value || 100);
+          const caffeineMg = calcCaffeineMg(doseG, arabicaPct);
+
+          if (bean) {
+            bean.remainingG = Math.max(0, Number((bean.remainingG - doseG).toFixed(1)));
+          }
+
+          state.logs.unshift({
+            id: uid('log'),
+            date: todayISO(),
+            beanId: bean ? bean.id : '',
+            method: form.querySelector('#m-log-method').value,
+            grind,
+            tempC,
+            doseG,
+            yieldG,
+            durationSec,
+            tdsPct,
+            eyPct,
+            caffeineMg,
+            rating: Number(form.querySelector('#m-log-rating').value) || 4,
+            notes: form.querySelector('#m-log-notes').value.trim()
+          });
+
+          saveState();
+          Modal.close();
+          Sound.complete();
+          renderAll();
+          showToast(bean ? `Log disimpan. Stok ${bean.name} tersisa ${bean.remainingG} g.` : 'Log seduhan disimpan.', 'success');
+        });
+
+        Modal.open('Simpan Catatan Seduh', form);
+      }
+
+      $('btn-timer-save').addEventListener('click', () => {
+        Sound.click();
+        openSaveLogModal();
+      });
+
+      $('btn-add-log-manual').addEventListener('click', () => {
+        Sound.click();
+        openSaveLogModal();
+      });
+
+      function escapeAttr(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      /* =====================================================================
+         TAB 2: EKSTRAKSI SCA, BYPASS, FAST TDS & LOG COMPARISON
+         ===================================================================== */
+      let activeLogFilter = 'all';
+      let compareIds = [];
+
+      function renderSCAChart() {
+        const dose = Math.max(0.1, Number($('sca-dose').value) || 15);
+        const yld = Math.max(1, Number($('sca-yield').value) || 240);
+        const tds = Math.max(0.1, Number($('sca-tds').value) || 1.32);
+        const ey = (yld * tds) / dose;
+        const ratio = yld / dose;
+
+        $('sca-ey-out').textContent = `${ey.toFixed(2)}%`;
+        $('sca-tds-out').textContent = `${tds.toFixed(2)}%`;
+        $('sca-ratio-out').textContent = `1:${ratio.toFixed(1)}`;
+
+        const inEY = ey >= 18.0 && ey <= 22.0;
+        const inTDS = tds >= 1.15 && tds <= 1.45;
+        const badge = $('sca-zone-badge');
+
+        let advice = '';
+        if (inEY && inTDS) {
+          badge.textContent = 'Zona Ideal SCA';
+          badge.className = 'badge badge-emerald';
+          advice = 'Ekstraksi dan kekuatan berada di zona ideal filter SCA (18,0-22,0% EY, 1,15-1,45% TDS).';
+        } else if (ey < 18.0) {
+          badge.textContent = 'Under-Extracted';
+          badge.className = 'badge badge-accent';
+          advice = 'EY di bawah 18,0%. Coba ubah satu variabel: haluskan gilingan 1-2 klik atau naikkan suhu air.';
+        } else if (ey > 22.0) {
+          badge.textContent = 'Over-Extracted';
+          badge.className = 'badge badge-accent';
+          advice = 'EY di atas 22,0%. Coba kasarkan gilingan 1-2 klik atau kurangi agitasi tuangan.';
+        } else if (tds > 1.45) {
+          badge.textContent = 'Kuat / Pekat';
+          badge.className = 'badge badge-accent';
+          advice = 'EY sudah ideal, namun TDS di atas 1,45%. Gunakan kalkulator bypass atau lebarkan rasio air.';
+        } else {
+          badge.textContent = 'Ringan / Tipis';
+          badge.className = 'badge badge-accent';
+          advice = 'EY sudah ideal, namun TDS di bawah 1,15%. Persempit rasio (misal dari 1:17 ke 1:15).';
+        }
+        $('sca-advice').textContent = advice;
+
+        /* Render SVG 2D Brewing Control Chart */
+        const svg = $('sca-chart');
+        const W = 360, H = 230;
+        const padL = 44, padR = 16, padT = 16, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const minEY = 14, maxEY = 26;
+        const minTDS = 0.80, maxTDS = 1.80;
+
+        const mapX = (v) => padL + ((Math.min(maxEY, Math.max(minEY, v)) - minEY) / (maxEY - minEY)) * plotW;
+        const mapY = (v) => padT + plotH - ((Math.min(maxTDS, Math.max(minTDS, v)) - minTDS) / (maxTDS - minTDS)) * plotH;
+
+        const idealX = mapX(18.0);
+        const idealW = mapX(22.0) - idealX;
+        const idealY = mapY(1.45);
+        const idealH = mapY(1.15) - idealY;
+
+        let grid = '';
+        [14, 16, 18, 20, 22, 24, 26].forEach((gx) => {
+          const x = mapX(gx);
+          grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#E3D7C4" stroke-width="1"/>`;
+          grid += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#52473D">${gx}%</text>`;
+        });
+        [0.8, 1.0, 1.2, 1.4, 1.6, 1.8].forEach((gy) => {
+          const y = mapY(gy);
+          grid += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#E3D7C4" stroke-width="1"/>`;
+          grid += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#52473D">${gy.toFixed(1)}</text>`;
+        });
+
+        let logDots = '';
+        state.logs.slice(0, 8).forEach((l) => {
+          if (l.eyPct && l.tdsPct && l.tdsPct <= 2.2) {
+            logDots += `<circle cx="${mapX(l.eyPct)}" cy="${mapY(l.tdsPct)}" r="3.5" fill="#257A54" opacity="0.55"/>`;
+          }
+        });
+
+        const cx = mapX(ey);
+        const cy = mapY(tds);
+
+        if (!svg.dataset.ready) {
+          svg.innerHTML = `
+            ${grid}
+            <rect x="${idealX}" y="${idealY}" width="${idealW}" height="${idealH}" fill="rgba(37, 122, 84, 0.16)" stroke="#257A54" stroke-width="1.5" rx="4"/>
+            <text x="${idealX + idealW / 2}" y="${idealY + 14}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1D6143">Zona Ideal SCA</text>
+            <text x="${padL + 6}" y="${padT + 14}" font-size="9" fill="#52473D">Kuat &amp; Under</text>
+            <text x="${padL + plotW - 6}" y="${padT + 14}" text-anchor="end" font-size="9" fill="#52473D">Kuat &amp; Over</text>
+            <text x="${padL + 6}" y="${padT + plotH - 6}" font-size="9" fill="#52473D">Tipis &amp; Under</text>
+            <text x="${padL + plotW - 6}" y="${padT + plotH - 6}" text-anchor="end" font-size="9" fill="#52473D">Tipis &amp; Over</text>
+            <text x="${padL + plotW / 2}" y="${H - 1}" text-anchor="middle" font-size="10" font-weight="600" fill="#1E1B18">Extraction Yield (EY %)</text>
+            <text x="12" y="${padT + plotH / 2}" text-anchor="middle" font-size="10" font-weight="600" fill="#1E1B18" transform="rotate(-90 12 ${padT + plotH / 2})">TDS (%)</text>
+            <g id="sca-log-dots"></g>
+            <g id="sca-trail-2" class="sca-trail-2" style="transform: translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)">
+              <circle cx="0" cy="0" r="5" fill="#D95D30" opacity="0.16"/>
+            </g>
+            <g id="sca-trail-1" class="sca-trail-1" style="transform: translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)">
+              <circle cx="0" cy="0" r="5.5" fill="#D95D30" opacity="0.32"/>
+            </g>
+            <g id="sca-active-dot" class="sca-active-dot" style="transform: translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)">
+              <circle cx="0" cy="0" r="6.5" fill="#D95D30" stroke="#EFE7D8" stroke-width="2"/>
+            </g>
+          `;
+          svg.dataset.ready = '1';
+        }
+        const dotsHost = $('sca-log-dots');
+        if (dotsHost) dotsHost.innerHTML = logDots;
+        const tStr = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
+        ['sca-active-dot', 'sca-trail-1', 'sca-trail-2'].forEach((id) => {
+          const el = $(id);
+          if (el) el.style.transform = tStr;
+        });
+      }
+
+      ['sca-dose', 'sca-yield', 'sca-tds'].forEach((id) => $(id).addEventListener('input', renderSCAChart));
+
+      /* Bypass Calculator */
+      function updateBypass() {
+        const y = Math.max(1, Number($('byp-yield').value) || 200);
+        const nowT = Math.max(0.1, Number($('byp-tds-now').value) || 1.55);
+        const targetT = Math.max(0.1, Number($('byp-tds-target').value) || 1.30);
+        if (targetT >= nowT) {
+          $('byp-result').textContent = 'Target TDS harus lebih rendah dari TDS awal';
+          $('byp-sub').textContent = 'Bypass hanya mengencerkan seduhan, tidak bisa memekatkan.';
+          return;
+        }
+        const addG = y * ((nowT / targetT) - 1);
+        const finalG = y + addG;
+        $('byp-result').textContent = `Tambahkan +${addG.toFixed(1)} g air panas`;
+        $('byp-sub').textContent = `Berat akhir menjadi ${finalG.toFixed(1)} g dengan EY% tetap.`;
+      }
+
+      ['byp-yield', 'byp-tds-now', 'byp-tds-target'].forEach((id) => $(id).addEventListener('input', updateBypass));
+
+      /* Fast TDS Estimator (No Refractometer) */
+      let currentEstTds = 1.30;
+      function updateFastTds() {
+        const ratio = Math.max(10, Number($('est-ratio').value) || 16);
+        const sec = Math.max(60, Number($('est-time').value) || 168);
+        const taste = $('est-taste').value;
+        /* Rough empirical curve around standard 19.5% EY */
+        let assumedEY = 19.5;
+        if (taste === 'sour') assumedEY -= 2.0;
+        if (taste === 'bitter') assumedEY += 2.2;
+        assumedEY += Math.max(-1.2, Math.min(1.2, (sec - 165) / 60));
+        currentEstTds = Number(Math.max(0.85, Math.min(1.85, assumedEY / ratio)).toFixed(2));
+        $('est-tds-out').textContent = `Estimasi TDS: ~${currentEstTds.toFixed(2)}%`;
+      }
+
+      ['est-ratio', 'est-time', 'est-taste'].forEach((id) => $(id).addEventListener('input', updateFastTds));
+      $('btn-apply-est-tds').addEventListener('click', () => {
+        Sound.click();
+        $('sca-tds').value = currentEstTds.toFixed(2);
+        renderSCAChart();
+        showToast(`Estimasi TDS ${currentEstTds.toFixed(2)}% diterapkan ke kalkulator EY%`, 'success');
+      });
+
+      /* Brew Logs & Comparison */
+      function renderCompare() {
+        const body = $('compare-body');
+        body.innerHTML = '';
+        if (compareIds.length < 2) {
+          const p = document.createElement('div');
+          p.className = 'empty-state';
+          p.textContent = compareIds.length === 0
+            ? 'Pilih 2 catatan seduh di bawah untuk dibandingkan.'
+            : '1 seduhan terpilih. Pilih 1 seduhan lagi (disarankan dari biji yang sama) untuk membandingkan.';
+          body.appendChild(p);
+          return;
+        }
+        const a = state.logs.find((l) => l.id === compareIds[0]);
+        const b = state.logs.find((l) => l.id === compareIds[1]);
+        if (!a || !b) {
+          compareIds = [];
+          renderCompare();
+          return;
+        }
+
+        if (a.beanId && b.beanId && a.beanId !== b.beanId) {
+          const warn = document.createElement('div');
+          warn.className = 'notice-box';
+          warn.style.marginBottom = '10px';
+          warn.textContent = 'Catatan: Dua entri ini memakai biji yang berbeda. Perbandingan paling akurat bila berasal dari biji yang sama.';
+          body.appendChild(warn);
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'compare-grid';
+
+        [a, b].forEach((entry, idx) => {
+          const bean = state.beans.find((bn) => bn.id === entry.beanId);
+          const col = document.createElement('div');
+          col.className = 'compare-col';
+          const title = document.createElement('div');
+          title.className = 'item-title';
+          title.textContent = `Seduhan ${idx === 0 ? 'A' : 'B'}: ${bean ? bean.name : 'Tanpa biji'}`;
+          const sub = document.createElement('div');
+          sub.className = 'item-meta';
+          sub.textContent = `${entry.date} | ${methodLabel(entry.method)} | Rating ${entry.rating}/5`;
+
+          const ul = document.createElement('ul');
+          ul.className = 'kv-list tabular';
+          const rows = [
+            ['Dosis / Hasil', `${entry.doseG} g / ${entry.yieldG} g`],
+            ['Rasio', entry.doseG > 0 ? `1:${(entry.yieldG / entry.doseG).toFixed(1)}` : '-'],
+            ['Gilingan', entry.grind || '-'],
+            ['Suhu', `${entry.tempC}°C`],
+            ['Durasi', formatTime(entry.durationSec)],
+            ['EY% / TDS', entry.eyPct ? `${entry.eyPct}% / ${entry.tdsPct}%` : 'Belum diukur'],
+            ['Catatan', entry.notes || '-']
+          ];
+          rows.forEach(([k, v]) => {
+            const li = document.createElement('li');
+            const sk = document.createElement('span');
+            sk.style.color = 'var(--ink-muted)';
+            sk.textContent = k;
+            const sv = document.createElement('strong');
+            sv.style.textAlign = 'right';
+            sv.textContent = v;
+            li.append(sk, sv);
+            ul.appendChild(li);
+          });
+          col.append(title, sub, ul);
+          grid.appendChild(col);
+        });
+
+        body.appendChild(grid);
+      }
+
+      $('btn-clear-compare').addEventListener('click', () => {
+        Sound.click();
+        compareIds = [];
+        renderCompare();
+        renderLogs();
+      });
+
+      function renderLogs() {
+        const list = $('log-list');
+        list.innerHTML = '';
+        const filtered = state.logs.filter((l) => activeLogFilter === 'all' || l.method === activeLogFilter);
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Belum ada catatan seduh pada filter ini.';
+          list.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((log) => {
+          const bean = state.beans.find((b) => b.id === log.beanId);
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const head = document.createElement('div');
+          head.className = 'item-head';
+          const left = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'item-title';
+          title.textContent = bean ? bean.name : 'Biji tidak tercatat';
+          const meta = document.createElement('div');
+          meta.className = 'item-meta tabular';
+          meta.textContent = `${log.date} | ${methodLabel(log.method)} | ${log.doseG}g -> ${log.yieldG}g | ${formatTime(log.durationSec)} | ${log.tempC}°C | ${log.grind || '-'}`;
+          left.append(title, meta);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-emerald tabular';
+          badge.textContent = log.eyPct ? `EY ${log.eyPct}%` : `Rating ${log.rating}/5`;
+          head.append(left, badge);
+
+          const note = document.createElement('div');
+          note.className = 'item-meta';
+          note.style.color = 'var(--ink)';
+          note.textContent = log.notes || 'Tidak ada catatan rasa.';
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const btnReuse = document.createElement('button');
+          btnReuse.type = 'button';
+          btnReuse.className = 'btn btn-sm btn-primary';
+          btnReuse.textContent = 'Pakai Ulang Parameter';
+          btnReuse.addEventListener('click', () => {
+            Sound.click();
+            loadParamsToSeduh({
+              method: log.method,
+              beanId: log.beanId,
+              doseG: log.doseG,
+              ratio: log.doseG > 0 ? Number((log.yieldG / log.doseG).toFixed(1)) : 16,
+              tempC: log.tempC,
+              grind: log.grind,
+              targetSec: log.durationSec || 165,
+              steps: null
+            });
+            showToast('Parameter log dimuat ke Tab Seduh', 'success');
+          });
+
+          const isCmp = compareIds.includes(log.id);
+          const btnCmp = document.createElement('button');
+          btnCmp.type = 'button';
+          btnCmp.className = 'btn btn-sm ' + (isCmp ? 'btn-emerald' : 'btn-subtle');
+          btnCmp.textContent = isCmp ? 'Terpilih Bandingkan' : 'Bandingkan';
+          btnCmp.addEventListener('click', () => {
+            Sound.click();
+            if (compareIds.includes(log.id)) {
+              compareIds = compareIds.filter((id) => id !== log.id);
+            } else {
+              if (compareIds.length >= 2) compareIds.shift();
+              compareIds.push(log.id);
+            }
+            renderCompare();
+            renderLogs();
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-sm btn-danger';
+          btnDel.textContent = 'Hapus';
+          btnDel.addEventListener('click', () => {
+            Sound.click();
+            confirmDialog('Hapus Catatan Seduh', 'Yakin ingin menghapus catatan seduh ini?', () => {
+              state.logs = state.logs.filter((x) => x.id !== log.id);
+              compareIds = compareIds.filter((id) => id !== log.id);
+              saveState();
+              renderAll();
+              showToast('Catatan seduh dihapus');
+            });
+          });
+
+          actions.append(btnReuse, btnCmp, btnDel);
+          card.append(head, note, actions);
+          list.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('[data-log-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          activeLogFilter = btn.dataset.logFilter;
+          document.querySelectorAll('[data-log-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderLogs();
+        });
+      });
+
+      function loadParamsToSeduh(p) {
+        const presetKey = p.method === 'iced' ? 'iced' : (p.method === 'espresso' || p.method === 'milk') ? 'espresso' : 'v60';
+        brewSession.method = p.method || 'v60';
+        brewSession.customSteps = Array.isArray(p.steps) && p.steps.length > 0 ? p.steps : null;
+
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === presetKey);
+        });
+
+        if (p.beanId && state.beans.some((b) => b.id === p.beanId)) {
+          $('seduh-bean').value = p.beanId;
+        }
+        $('seduh-dose').value = p.doseG || 15;
+        $('seduh-ratio').value = p.ratio || 16;
+        $('seduh-water').value = Math.round((p.doseG || 15) * (p.ratio || 16));
+        $('seduh-temp').value = p.tempC || 93;
+        $('seduh-grind').value = p.grind || '22 klik';
+        const lastEnd = brewSession.customSteps ? brewSession.customSteps[brewSession.customSteps.length - 1].endSec : 0;
+        $('seduh-target-sec').value = p.targetSec || Math.max(lastEnd + 45, presetKey === 'espresso' ? 28 : 165);
+        $('seduh-active-badge').textContent = p.name || methodLabel(brewSession.method);
+        $('timer-target-note').textContent = p.notes || PRESETS[presetKey].targetNote;
+        $('toggle-pulse').checked = false;
+
+        resetBrewTimer();
+        syncBeanToCaffeine();
+        syncBrewDerived('dose');
+        setActiveTab('seduh');
+      }
+
+      /* =====================================================================
+         TAB 3: RESEP (CRUD, FILTER, READY-TO-BREW, LOAD TO TIMER)
+         ===================================================================== */
+      let activeRecipeFilter = 'all';
+      let filterReadyOnly = false;
+
+      function isRecipeReadyNow(recipe) {
+        const hasBean = state.beans.some((b) => Number(b.remainingG) >= Number(recipe.doseG));
+        const activeGearCats = new Set(state.gear.filter((g) => g.status === 'aktif' && Number(g.qty) > 0).map((g) => g.category));
+        if (recipe.method === 'espresso' || recipe.method === 'milk') {
+          return hasBean && activeGearCats.has('espresso');
+        }
+        return hasBean && activeGearCats.has('dripper');
+      }
+
+      function renderRecipes() {
+        const list = $('recipe-list');
+        list.innerHTML = '';
+
+        const filtered = state.recipes.filter((r) => {
+          if (activeRecipeFilter === 'fav' && !r.favorite) return false;
+          if (activeRecipeFilter !== 'all' && activeRecipeFilter !== 'fav' && r.method !== activeRecipeFilter) return false;
+          if (filterReadyOnly && !isRecipeReadyNow(r)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state span-2';
+          empty.textContent = filterReadyOnly
+            ? 'Belum ada resep yang cocok dengan stok biji dan alat aktif di Gudang saat ini.'
+            : 'Belum ada resep pada filter ini.';
+          list.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((rec) => {
+          const ready = isRecipeReadyNow(rec);
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const head = document.createElement('div');
+          head.className = 'item-head';
+          const left = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'item-title';
+          title.textContent = rec.name;
+          const meta = document.createElement('div');
+          meta.className = 'item-meta tabular';
+          meta.textContent = `${methodLabel(rec.method)} | ${rec.doseG}g | 1:${rec.ratio} (${Math.round(rec.doseG * rec.ratio)}g) | ${rec.tempC}°C | ${rec.grind}`;
+          left.append(title, meta);
+
+          const badges = document.createElement('div');
+          badges.style.display = 'flex';
+          badges.style.gap = '6px';
+          badges.style.flexWrap = 'wrap';
+          const bReady = document.createElement('span');
+          bReady.className = 'badge ' + (ready ? 'badge-emerald' : '');
+          bReady.textContent = ready ? 'Bisa dibikin' : 'Alat/biji kurang';
+          badges.appendChild(bReady);
+          head.append(left, badges);
+
+          const stepsText = document.createElement('div');
+          stepsText.className = 'item-meta tabular';
+          stepsText.textContent = (rec.steps || []).map((s) => `${s.label} ${s.targetG}g (${formatTime(s.startSec)}-${formatTime(s.endSec)})`).join(' -> ');
+
+          const note = document.createElement('div');
+          note.className = 'item-meta';
+          note.style.color = 'var(--ink)';
+          note.textContent = rec.notes || '';
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const btnLoad = document.createElement('button');
+          btnLoad.type = 'button';
+          btnLoad.className = 'btn btn-sm btn-primary';
+          btnLoad.textContent = 'Muat ke Seduh';
+          btnLoad.addEventListener('click', () => {
+            Sound.click();
+            loadParamsToSeduh(rec);
+            showToast(`Resep "${rec.name}" dimuat ke Timer Seduh`, 'success');
+          });
+
+          const btnFav = document.createElement('button');
+          btnFav.type = 'button';
+          btnFav.className = 'btn btn-sm ' + (rec.favorite ? 'btn-emerald' : 'btn-subtle');
+          btnFav.textContent = rec.favorite ? 'Favorit' : 'Tandai Favorit';
+          btnFav.addEventListener('click', () => {
+            Sound.click();
+            rec.favorite = !rec.favorite;
+            saveState();
+            renderRecipes();
+          });
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn btn-sm btn-subtle';
+          btnEdit.textContent = 'Edit';
+          btnEdit.addEventListener('click', () => {
+            Sound.click();
+            openRecipeModal(rec);
+          });
+
+          const btnDup = document.createElement('button');
+          btnDup.type = 'button';
+          btnDup.className = 'btn btn-sm btn-subtle';
+          btnDup.textContent = 'Duplikasi';
+          btnDup.addEventListener('click', () => {
+            Sound.click();
+            const copy = JSON.parse(JSON.stringify(rec));
+            copy.id = uid('rec');
+            copy.name = `${rec.name} (Salinan)`;
+            copy.favorite = false;
+            state.recipes.unshift(copy);
+            saveState();
+            renderRecipes();
+            showToast('Resep diduplikasi', 'success');
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-sm btn-danger';
+          btnDel.textContent = 'Hapus';
+          btnDel.addEventListener('click', () => {
+            Sound.click();
+            confirmDialog('Hapus Resep', `Yakin ingin menghapus resep "${rec.name}"?`, () => {
+              state.recipes = state.recipes.filter((x) => x.id !== rec.id);
+              saveState();
+              renderRecipes();
+              showToast('Resep dihapus');
+            });
+          });
+
+          actions.append(btnLoad, btnFav, btnEdit, btnDup, btnDel);
+          card.append(head, stepsText, note, actions);
+          list.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('[data-rec-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          activeRecipeFilter = btn.dataset.recFilter;
+          document.querySelectorAll('[data-rec-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderRecipes();
+        });
+      });
+
+      $('btn-filter-ready').addEventListener('click', () => {
+        Sound.click();
+        filterReadyOnly = !filterReadyOnly;
+        $('btn-filter-ready').classList.toggle('active', filterReadyOnly);
+        $('btn-filter-ready').setAttribute('aria-pressed', filterReadyOnly ? 'true' : 'false');
+        renderRecipes();
+      });
+
+      function openRecipeModal(existing, prefillFromAi) {
+        const rec = existing || prefillFromAi || {
+          name: '',
+          method: 'v60',
+          doseG: 15,
+          ratio: 16,
+          tempC: 93,
+          grind: '22 klik',
+          favorite: false,
+          notes: '',
+          steps: [
+            { label: 'Blooming', targetG: 45, startSec: 0, endSec: 40 },
+            { label: 'Tuang 1', targetG: 140, startSec: 40, endSec: 75 },
+            { label: 'Tuang 2', targetG: 240, startSec: 75, endSec: 110 }
+          ]
+        };
+
+        const stepsWorking = JSON.parse(JSON.stringify(rec.steps || []));
+        const form = document.createElement('form');
+        form.className = 'stack-list';
+
+        form.innerHTML = `
+          <div class="field">
+            <label for="m-rec-name">Nama Resep</label>
+            <input id="m-rec-name" type="text" class="input" value="${escapeAttr(rec.name)}" required placeholder="Contoh: V60 Gayo Manis">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="m-rec-method">Metode</label>
+              <select id="m-rec-method" class="select">
+                <option value="v60" ${rec.method === 'v60' ? 'selected' : ''}>V60</option>
+                <option value="iced" ${rec.method === 'iced' ? 'selected' : ''}>Japanese Iced</option>
+                <option value="espresso" ${rec.method === 'espresso' ? 'selected' : ''}>Espresso</option>
+                <option value="milk" ${rec.method === 'milk' ? 'selected' : ''}>Susu / Harian</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-rec-grind">Ukuran Gilingan</label>
+              <input id="m-rec-grind" type="text" class="input" value="${escapeAttr(rec.grind)}" placeholder="22 klik">
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="m-rec-dose">Dosis (g)</label>
+              <input id="m-rec-dose" type="number" class="input tabular" step="0.5" min="5" value="${rec.doseG}" required>
+            </div>
+            <div class="field">
+              <label for="m-rec-ratio">Rasio (1:X)</label>
+              <input id="m-rec-ratio" type="number" class="input tabular" step="0.5" min="1" value="${rec.ratio}" required>
+            </div>
+            <div class="field">
+              <label for="m-rec-temp">Suhu (°C)</label>
+              <input id="m-rec-temp" type="number" class="input tabular" step="1" min="75" max="100" value="${rec.tempC}" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-rec-notes">Catatan Rasa &amp; Teknik</label>
+            <textarea id="m-rec-notes" class="textarea">${escapeAttr(rec.notes || '')}</textarea>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:12.5px; color:var(--ink-muted);">Langkah Tuang Berwaktu</strong>
+              <button type="button" class="btn btn-sm btn-subtle" id="m-add-step">+ Tambah Langkah</button>
+            </div>
+            <div id="m-steps-wrap" class="stack-list" style="gap:8px;"></div>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-subtle" id="m-rec-cancel">Batal</button>
+            <button type="submit" class="btn btn-emerald">Simpan Resep</button>
+          </div>
+        `;
+
+        const stepsWrap = form.querySelector('#m-steps-wrap');
+        function renderStepsEditor() {
+          stepsWrap.innerHTML = '';
+          stepsWorking.forEach((s, i) => {
+            const row = document.createElement('div');
+            row.className = 'item-card';
+            row.style.padding = '10px';
+            row.innerHTML = `
+              <div class="grid-2">
+                <div class="field">
+                  <label>Nama Tahap</label>
+                  <input type="text" class="input st-label" value="${escapeAttr(s.label)}" required>
+                </div>
+                <div class="field">
+                  <label>Target (g)</label>
+                  <input type="number" class="input tabular st-g" value="${s.targetG}" min="0" required>
+                </div>
+                <div class="field">
+                  <label>Mulai (dtk)</label>
+                  <input type="number" class="input tabular st-start" value="${s.startSec}" min="0" required>
+                </div>
+                <div class="field">
+                  <label>Selesai (dtk)</label>
+                  <input type="number" class="input tabular st-end" value="${s.endSec}" min="1" required>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-sm btn-danger st-del">Hapus Tahap</button>
+              </div>
+            `;
+            row.querySelector('.st-label').addEventListener('input', (e) => { s.label = e.target.value; });
+            row.querySelector('.st-g').addEventListener('input', (e) => { s.targetG = Number(e.target.value) || 0; });
+            row.querySelector('.st-start').addEventListener('input', (e) => { s.startSec = Number(e.target.value) || 0; });
+            row.querySelector('.st-end').addEventListener('input', (e) => { s.endSec = Number(e.target.value) || 0; });
+            row.querySelector('.st-del').addEventListener('click', () => {
+              stepsWorking.splice(i, 1);
+              renderStepsEditor();
+            });
+            stepsWrap.appendChild(row);
+          });
+        }
+        renderStepsEditor();
+
+        form.querySelector('#m-add-step').addEventListener('click', () => {
+          const prevEnd = stepsWorking.length ? stepsWorking[stepsWorking.length - 1].endSec : 0;
+          const prevG = stepsWorking.length ? stepsWorking[stepsWorking.length - 1].targetG : 0;
+          stepsWorking.push({ label: `Tuang ${stepsWorking.length + 1}`, targetG: prevG + 60, startSec: prevEnd, endSec: prevEnd + 35 });
+          renderStepsEditor();
+        });
+
+        form.querySelector('#m-rec-cancel').addEventListener('click', () => Modal.close());
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = {
+            id: existing ? existing.id : uid('rec'),
+            name: form.querySelector('#m-rec-name').value.trim(),
+            method: form.querySelector('#m-rec-method').value,
+            doseG: Number(form.querySelector('#m-rec-dose').value) || 15,
+            ratio: Number(form.querySelector('#m-rec-ratio').value) || 16,
+            tempC: Number(form.querySelector('#m-rec-temp').value) || 93,
+            grind: form.querySelector('#m-rec-grind').value.trim(),
+            favorite: existing ? existing.favorite : false,
+            notes: form.querySelector('#m-rec-notes').value.trim(),
+            steps: stepsWorking
+          };
+          if (existing) {
+            const idx = state.recipes.findIndex((x) => x.id === existing.id);
+            if (idx !== -1) state.recipes[idx] = data;
+          } else {
+            state.recipes.unshift(data);
+          }
+          saveState();
+          Modal.close();
+          renderRecipes();
+          showToast('Resep berhasil disimpan', 'success');
+        });
+
+        Modal.open(existing ? 'Edit Resep' : 'Tambah Resep', form);
+      }
+
+      $('btn-new-recipe').addEventListener('click', () => {
+        Sound.click();
+        openRecipeModal(null);
+      });
+
+      /* =====================================================================
+         TAB 4: GUDANG (BEANS, GEAR, JSON EXPORT/IMPORT)
+         ===================================================================== */
+      function renderBeans() {
+        const list = $('bean-list');
+        list.innerHTML = '';
+
+        const totalG = state.beans.reduce((s, b) => s + (Number(b.remainingG) || 0), 0);
+        const lowCount = state.beans.filter((b) => Number(b.remainingG) < LOW_STOCK_G).length;
+        $('inv-bean-count').textContent = String(state.beans.length);
+        $('inv-bean-grams').textContent = `${totalG.toFixed(0)} g`;
+        $('inv-bean-low').textContent = String(lowCount);
+
+        if (state.beans.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state span-2';
+          empty.textContent = 'Belum ada biji kopi di inventaris. Tambahkan kantong pertama Anda.';
+          list.appendChild(empty);
+          return;
+        }
+
+        state.beans.forEach((b) => {
+          const isLow = Number(b.remainingG) < LOW_STOCK_G;
+          const pct = b.initialG > 0 ? Math.min(100, Math.max(0, Math.round((b.remainingG / b.initialG) * 100))) : 0;
+          const days = daysOffRoast(b.roastDate);
+          const ar = Number(b.arabicaPct ?? 100);
+          const rob = 100 - ar;
+
+          const card = document.createElement('div');
+          card.className = 'item-card' + (isLow ? ' low-stock' : '');
+
+          const head = document.createElement('div');
+          head.className = 'item-head';
+          const left = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'item-title';
+          title.textContent = b.name;
+          const meta = document.createElement('div');
+          meta.className = 'item-meta';
+          meta.textContent = `${b.roastery || '-'} | ${b.process || '-'} | ${b.roastLevel || '-'}`;
+          left.append(title, meta);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge tabular ' + (isLow ? 'badge-accent' : 'badge-emerald');
+          badge.textContent = isLow ? `Stok menipis (${b.remainingG} g)` : `${b.remainingG} / ${b.initialG} g`;
+          head.append(left, badge);
+
+          const meter = document.createElement('div');
+          meter.className = 'meter-track';
+          const fill = document.createElement('div');
+          fill.className = 'meter-fill' + (isLow ? ' warn' : '');
+          fill.style.width = `${pct}%`;
+          meter.appendChild(fill);
+
+          const detail = document.createElement('div');
+          detail.className = 'item-meta tabular';
+          detail.textContent = `Komposisi: Arabika ${ar}% / Robusta ${rob}% | Roast: ${b.roastDate || '-'} (${degassingLabel(days)})`;
+
+          const note = document.createElement('div');
+          note.className = 'item-meta';
+          note.style.color = 'var(--ink)';
+          note.textContent = b.notes || '';
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn btn-sm btn-subtle';
+          btnEdit.textContent = 'Edit';
+          btnEdit.addEventListener('click', () => {
+            Sound.click();
+            openBeanModal(b);
+          });
+
+          const btnMinus = document.createElement('button');
+          btnMinus.type = 'button';
+          btnMinus.className = 'btn btn-sm btn-subtle tabular';
+          btnMinus.textContent = '-15 g';
+          btnMinus.addEventListener('click', () => {
+            Sound.click();
+            b.remainingG = Math.max(0, Number((b.remainingG - 15).toFixed(1)));
+            saveState();
+            renderAll();
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-sm btn-danger';
+          btnDel.textContent = 'Hapus';
+          btnDel.addEventListener('click', () => {
+            Sound.click();
+            confirmDialog('Hapus Biji Kopi', `Yakin ingin menghapus "${b.name}" dari gudang?`, () => {
+              state.beans = state.beans.filter((x) => x.id !== b.id);
+              saveState();
+              renderAll();
+              showToast('Biji kopi dihapus');
+            });
+          });
+
+          actions.append(btnEdit, btnMinus, btnDel);
+          card.append(head, meter, detail, note, actions);
+          list.appendChild(card);
+        });
+      }
+
+      function openBeanModal(existing) {
+        const b = existing || {
+          name: '',
+          roastery: '',
+          process: 'Washed',
+          roastLevel: 'Light-Medium',
+          arabicaPct: 100,
+          roastDate: todayISO(),
+          initialG: 200,
+          remainingG: 200,
+          notes: ''
+        };
+        const form = document.createElement('form');
+        form.className = 'stack-list';
+        form.innerHTML = `
+          <div class="grid-2">
+            <div class="field">
+              <label for="m-b-name">Nama Biji</label>
+              <input id="m-b-name" type="text" class="input" value="${escapeAttr(b.name)}" required placeholder="Contoh: Kerinci Honey">
+            </div>
+            <div class="field">
+              <label for="m-b-roastery">Roastery</label>
+              <input id="m-b-roastery" type="text" class="input" value="${escapeAttr(b.roastery)}" placeholder="Kopikir Roastery">
+            </div>
+            <div class="field">
+              <label for="m-b-process">Asal / Proses</label>
+              <input id="m-b-process" type="text" class="input" value="${escapeAttr(b.process)}" placeholder="Washed / Natural / Honey">
+            </div>
+            <div class="field">
+              <label for="m-b-roast">Level Roast</label>
+              <select id="m-b-roast" class="select">
+                ${['Light', 'Light-Medium', 'Medium', 'Medium-Dark', 'Dark'].map((lv) =>
+                  `<option value="${lv}" ${b.roastLevel === lv ? 'selected' : ''}>${lv}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-b-ar">Arabika (%)</label>
+              <input id="m-b-ar" type="number" class="input tabular" min="0" max="100" step="5" value="${b.arabicaPct ?? 100}">
+            </div>
+            <div class="field">
+              <label for="m-b-date">Tanggal Roast</label>
+              <input id="m-b-date" type="date" class="input tabular" value="${escapeAttr(b.roastDate)}">
+            </div>
+            <div class="field">
+              <label for="m-b-init">Berat Awal (g)</label>
+              <input id="m-b-init" type="number" class="input tabular" min="10" step="1" value="${b.initialG}" required>
+            </div>
+            <div class="field">
+              <label for="m-b-rem">Sisa Stok (g)</label>
+              <input id="m-b-rem" type="number" class="input tabular" min="0" step="0.5" value="${b.remainingG}" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-b-notes">Catatan Rasa</label>
+            <textarea id="m-b-notes" class="textarea" placeholder="Contoh: Teh melati, jeruk nipis, manis tebu">${escapeAttr(b.notes)}</textarea>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-subtle" id="m-b-cancel">Batal</button>
+            <button type="submit" class="btn btn-emerald">Simpan Biji</button>
+          </div>
+        `;
+        form.querySelector('#m-b-cancel').addEventListener('click', () => Modal.close());
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = {
+            id: existing ? existing.id : uid('bean'),
+            name: form.querySelector('#m-b-name').value.trim(),
+            roastery: form.querySelector('#m-b-roastery').value.trim(),
+            process: form.querySelector('#m-b-process').value.trim(),
+            roastLevel: form.querySelector('#m-b-roast').value,
+            arabicaPct: Math.min(100, Math.max(0, Number(form.querySelector('#m-b-ar').value) || 0)),
+            roastDate: form.querySelector('#m-b-date').value,
+            initialG: Number(form.querySelector('#m-b-init').value) || 200,
+            remainingG: Number(form.querySelector('#m-b-rem').value) || 0,
+            notes: form.querySelector('#m-b-notes').value.trim()
+          };
+          if (existing) {
+            const idx = state.beans.findIndex((x) => x.id === existing.id);
+            if (idx !== -1) state.beans[idx] = data;
+          } else {
+            state.beans.unshift(data);
+          }
+          saveState();
+          Modal.close();
+          renderAll();
+          showToast('Data biji kopi disimpan', 'success');
+        });
+        Modal.open(existing ? 'Edit Biji Kopi' : 'Tambah Biji Kopi', form);
+      }
+
+      $('btn-new-bean').addEventListener('click', () => { Sound.click(); openBeanModal(null); });
+
+      function renderGear() {
+        const list = $('gear-list');
+        list.innerHTML = '';
+        if (state.gear.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state span-2';
+          empty.textContent = 'Belum ada alat seduh tercatat.';
+          list.appendChild(empty);
+          return;
+        }
+        state.gear.forEach((g) => {
+          const isWarn = g.status !== 'aktif' || (g.category === 'consumable' && Number(g.qty) < 10);
+          const card = document.createElement('div');
+          card.className = 'item-card' + (isWarn ? ' low-stock' : '');
+
+          const head = document.createElement('div');
+          head.className = 'item-head';
+          const left = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'item-title';
+          title.textContent = g.name;
+          const meta = document.createElement('div');
+          meta.className = 'item-meta tabular';
+          meta.textContent = `Kategori: ${g.category} | Jumlah: ${g.qty}`;
+          left.append(title, meta);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + (g.status === 'aktif' ? 'badge-emerald' : 'badge-accent');
+          badge.textContent = g.status;
+          head.append(left, badge);
+
+          const note = document.createElement('div');
+          note.className = 'item-meta';
+          note.style.color = 'var(--ink)';
+          note.textContent = g.note || 'Tidak ada catatan kalibrasi.';
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          if (g.category === 'consumable') {
+            const bMin = document.createElement('button');
+            bMin.type = 'button';
+            bMin.className = 'btn btn-sm btn-subtle tabular';
+            bMin.textContent = '-1';
+            bMin.addEventListener('click', () => {
+              Sound.click();
+              g.qty = Math.max(0, (Number(g.qty) || 0) - 1);
+              saveState();
+              renderAll();
+            });
+            const bPlus = document.createElement('button');
+            bPlus.type = 'button';
+            bPlus.className = 'btn btn-sm btn-subtle tabular';
+            bPlus.textContent = '+10';
+            bPlus.addEventListener('click', () => {
+              Sound.click();
+              g.qty = (Number(g.qty) || 0) + 10;
+              saveState();
+              renderAll();
+            });
+            actions.append(bMin, bPlus);
+          }
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn btn-sm btn-subtle';
+          btnEdit.textContent = 'Edit';
+          btnEdit.addEventListener('click', () => { Sound.click(); openGearModal(g); });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-sm btn-danger';
+          btnDel.textContent = 'Hapus';
+          btnDel.addEventListener('click', () => {
+            Sound.click();
+            confirmDialog('Hapus Alat Seduh', `Yakin ingin menghapus "${g.name}"?`, () => {
+              state.gear = state.gear.filter((x) => x.id !== g.id);
+              saveState();
+              renderAll();
+              showToast('Alat seduh dihapus');
+            });
+          });
+
+          actions.append(btnEdit, btnDel);
+          card.append(head, note, actions);
+          list.appendChild(card);
+        });
+      }
+
+      function openGearModal(existing) {
+        const g = existing || { name: '', category: 'dripper', status: 'aktif', qty: 1, note: '' };
+        const form = document.createElement('form');
+        form.className = 'stack-list';
+        form.innerHTML = `
+          <div class="field">
+            <label for="m-g-name">Nama Alat</label>
+            <input id="m-g-name" type="text" class="input" value="${escapeAttr(g.name)}" required placeholder="Contoh: Teko Leher Angsa 600 ml">
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="m-g-cat">Kategori</label>
+              <select id="m-g-cat" class="select">
+                ${['dripper', 'grinder', 'kettle', 'scale', 'espresso', 'server', 'consumable'].map((c) =>
+                  `<option value="${c}" ${g.category === c ? 'selected' : ''}>${c}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-g-status">Status</label>
+              <select id="m-g-status" class="select">
+                ${['aktif', 'perlu ganti', 'rusak'].map((st) =>
+                  `<option value="${st}" ${g.status === st ? 'selected' : ''}>${st}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-g-qty">Jumlah</label>
+              <input id="m-g-qty" type="number" class="input tabular" min="0" step="1" value="${g.qty ?? 1}" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-g-note">Catatan Kalibrasi / Perawatan</label>
+            <textarea id="m-g-note" class="textarea" placeholder="Misal: Titik nol grinder di klik 0, bersihkan burr tiap bulan.">${escapeAttr(g.note)}</textarea>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-subtle" id="m-g-cancel">Batal</button>
+            <button type="submit" class="btn btn-emerald">Simpan Alat</button>
+          </div>
+        `;
+        form.querySelector('#m-g-cancel').addEventListener('click', () => Modal.close());
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = {
+            id: existing ? existing.id : uid('gear'),
+            name: form.querySelector('#m-g-name').value.trim(),
+            category: form.querySelector('#m-g-cat').value,
+            status: form.querySelector('#m-g-status').value,
+            qty: Number(form.querySelector('#m-g-qty').value) || 0,
+            note: form.querySelector('#m-g-note').value.trim()
+          };
+          if (existing) {
+            const idx = state.gear.findIndex((x) => x.id === existing.id);
+            if (idx !== -1) state.gear[idx] = data;
+          } else {
+            state.gear.unshift(data);
+          }
+          saveState();
+          Modal.close();
+          renderAll();
+          showToast('Data alat seduh disimpan', 'success');
+        });
+        Modal.open(existing ? 'Edit Alat Seduh' : 'Tambah Alat Seduh', form);
+      }
+
+      $('btn-new-gear').addEventListener('click', () => { Sound.click(); openGearModal(null); });
+
+      /* JSON Export & Import */
+      $('btn-export-json').addEventListener('click', () => {
+        Sound.click();
+        const exportObj = JSON.parse(JSON.stringify(state));
+        if (exportObj.aiConfig) exportObj.aiConfig.apiKey = '';
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `brew_logic_v2_${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Cadangan JSON berhasil diekspor', 'success');
+      });
+
+      $('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.beans) || !Array.isArray(parsed.recipes)) {
+              throw new Error('Struktur JSON tidak sesuai skema brew_logic_v2.');
+            }
+            const prevKey = state.aiConfig ? state.aiConfig.apiKey : '';
+            state = Object.assign(createDefaultState(), parsed);
+            state.aiConfig = Object.assign(createDefaultState().aiConfig, parsed.aiConfig || {});
+            if (!state.aiConfig.apiKey && prevKey) state.aiConfig.apiKey = prevKey;
+            saveState();
+            renderAll();
+            showToast('Cadangan JSON berhasil diimpor', 'success');
+          } catch (err) {
+            showToast(`Gagal impor JSON: ${err.message}`, 'warn');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      /* =====================================================================
+         TAB 5: ASISTEN (CHAT AI WITH LOCAL API CONFIG & XSS-SAFE RENDERING)
+         ===================================================================== */
+      function renderAiConfig() {
+        $('ai-base-url').value = state.aiConfig.baseUrl || 'https://openrouter.ai/api/v1';
+        $('ai-model').value = state.aiConfig.model || '';
+        $('ai-api-key').value = state.aiConfig.apiKey || '';
+        $('toggle-ai-context').checked = state.aiConfig.includeContext !== false;
+        renderAiContextSummary();
+      }
+
+      function renderAiContextSummary() {
+        const activeBeans = state.beans.filter((b) => Number(b.remainingG) > 0).length;
+        const activeGear = state.gear.filter((g) => g.status === 'aktif').length;
+        const logCount = Math.min(3, state.logs.length);
+        $('ai-context-summary').textContent = state.aiConfig.includeContext
+          ? `Lampirkan ${activeBeans} biji, ${activeGear} alat, ${logCount} log terakhir`
+          : 'Tanpa lampiran inventaris';
+      }
+
+      function buildSystemPrompt() {
+        let prompt = 'Anda adalah asisten barista specialty coffee untuk aplikasi Brew Logic (Kopikir Coffee). Jawab dalam Bahasa Indonesia yang ringkas, terukur, dan praktis. Ubah satu variabel utama saat memperbaiki rasa.';
+        if (!state.aiConfig.includeContext) return prompt;
+
+        const beans = state.beans.filter((b) => Number(b.remainingG) > 0).map((b) => {
+          const days = daysOffRoast(b.roastDate);
+          return `- ${b.name} (${b.roastery}, ${b.process}, ${b.roastLevel}, Arabika ${b.arabicaPct}%, sisa ${b.remainingG}g, umur roast ${days ?? '?'} hari, catatan: ${b.notes || '-'})`;
+        });
+        const gear = state.gear.filter((g) => g.status === 'aktif').map((g) =>
+          `- ${g.name} [${g.category}] qty ${g.qty} (${g.note || '-'})`
+        );
+        const recentLogs = state.logs.slice(0, 3).map((l) => {
+          const bn = state.beans.find((x) => x.id === l.beanId);
+          return `- ${l.date} | ${bn ? bn.name : 'Tanpa biji'} | ${methodLabel(l.method)} | ${l.doseG}g -> ${l.yieldG}g | ${l.tempC}°C | ${l.grind} | ${formatTime(l.durationSec)} | EY ${l.eyPct ?? '-'}% | Rating ${l.rating}/5 | Catatan: ${l.notes || '-'}`;
+        });
+
+        prompt += `\n\nInventaris Biji Tersedia:\n${beans.length ? beans.join('\n') : '(kosong)'}`;
+        prompt += `\n\nAlat Seduh Aktif:\n${gear.length ? gear.join('\n') : '(kosong)'}`;
+        prompt += `\n\n3 Log Seduh Terakhir:\n${recentLogs.length ? recentLogs.join('\n') : '(belum ada log)'}`;
+        return prompt;
+      }
+
+      function renderChat() {
+        const box = $('chat-messages');
+        box.innerHTML = '';
+        if (!state.chatHistory.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Isi API Key & Model ID di atas, lalu tulis pertanyaan atau pakai tombol pintas.';
+          box.appendChild(empty);
+          return;
+        }
+        state.chatHistory.forEach((m) => {
+          const bubble = document.createElement('div');
+          bubble.className = 'msg ' + (m.role === 'user' ? 'msg-user' : 'msg-ai');
+          const roleSpan = document.createElement('span');
+          roleSpan.className = 'msg-role';
+          roleSpan.textContent = m.role === 'user' ? 'Anda' : 'Asisten Brew Logic';
+          const bodySpan = document.createElement('div');
+          /* Security: strictly textContent to prevent HTML/XSS injection */
+          bodySpan.textContent = String(m.content || '');
+          bubble.append(roleSpan, bodySpan);
+          box.appendChild(bubble);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function persistAiConfigFromInputs() {
+        state.aiConfig.baseUrl = $('ai-base-url').value.trim().replace(/\/+$/, '') || 'https://openrouter.ai/api/v1';
+        state.aiConfig.model = $('ai-model').value.trim();
+        state.aiConfig.apiKey = $('ai-api-key').value.trim();
+        state.aiConfig.includeContext = $('toggle-ai-context').checked;
+        saveState();
+        renderAiContextSummary();
+      }
+
+      $('btn-save-ai-cfg').addEventListener('click', () => {
+        Sound.click();
+        persistAiConfigFromInputs();
+        showToast('Pengaturan API disimpan secara lokal', 'success');
+      });
+
+      $('toggle-ai-context').addEventListener('change', () => {
+        Sound.click();
+        persistAiConfigFromInputs();
+      });
+
+      $('btn-toggle-key').addEventListener('click', () => {
+        const inp = $('ai-api-key');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('btn-toggle-key').textContent = show ? 'Sembunyikan' : 'Lihat';
+      });
+
+      $('btn-clear-key').addEventListener('click', () => {
+        Sound.click();
+        $('ai-api-key').value = '';
+        state.aiConfig.apiKey = '';
+        saveState();
+        $('ai-status-badge').textContent = 'Key dihapus';
+        $('ai-status-badge').className = 'badge';
+        showToast('API Key dihapus dari browser ini');
+      });
+
+      async function callChatCompletion(messages, timeoutMs) {
+        persistAiConfigFromInputs();
+        if (!navigator.onLine) {
+          throw new Error('Perangkat sedang offline. Sambungkan internet untuk menghubungi API AI.');
+        }
+        const { baseUrl, model, apiKey } = state.aiConfig;
+        if (!apiKey) throw new Error('API Key masih kosong. Isi API Key di panel Pengaturan terlebih dahulu.');
+        if (!model) throw new Error('Model ID masih kosong. Isi nama model aktif (misal: google/gemini-2.5-flash).');
+        if (!/^https:\/\//i.test(baseUrl)) {
+          throw new Error('Base URL harus menggunakan protokol HTTPS.');
+        }
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs || 25000);
+        try {
+          const res = await fetch(`${baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model,
+              messages,
+              temperature: 0.6
+            }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403) throw new Error('API Key ditolak (401/403). Periksa kembali key Anda.');
+            if (res.status === 429) throw new Error('Batas permintaan API tercapai (429). Coba beberapa saat lagi.');
+            throw new Error(`Endpoint mengembalikan error HTTP ${res.status}.`);
+          }
+          const json = await res.json();
+          const reply = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+          if (!reply) throw new Error('Format balasan API tidak berisi teks pesan.');
+          return String(reply);
+        } catch (err) {
+          clearTimeout(timer);
+          if (err.name === 'AbortError') {
+            throw new Error('Permintaan melebihi batas waktu (timeout). Periksa koneksi atau coba model lain.');
+          }
+          if (err instanceof TypeError) {
+            throw new Error('Gagal terhubung ke endpoint API (kendala jaringan atau batas CORS pada penyedia API).');
+          }
+          throw err;
+        }
+      }
+
+      $('btn-test-ai').addEventListener('click', async () => {
+        Sound.click();
+        const badge = $('ai-status-badge');
+        badge.textContent = 'Menguji...';
+        badge.className = 'badge';
+        try {
+          await callChatCompletion([
+            { role: 'user', content: 'Jawab singkat: OK' }
+          ], 15000);
+          badge.textContent = 'Terhubung';
+          badge.className = 'badge badge-emerald';
+          showToast('Koneksi API berhasil', 'success');
+        } catch (err) {
+          badge.textContent = 'Gagal';
+          badge.className = 'badge badge-accent';
+          showToast(err.message, 'warn');
+        }
+      });
+
+      let aiBusy = false;
+      async function sendChatMessage(text) {
+        const clean = String(text || '').trim();
+        if (!clean || aiBusy) return;
+        aiBusy = true;
+        $('btn-chat-send').disabled = true;
+        $('btn-chat-send').textContent = 'Mengirim...';
+
+        state.chatHistory.push({ role: 'user', content: clean });
+        saveState();
+        renderChat();
+
+        const apiMessages = [
+          { role: 'system', content: buildSystemPrompt() },
+          ...state.chatHistory.slice(-10).map((m) => ({ role: m.role, content: m.content }))
+        ];
+
+        try {
+          const reply = await callChatCompletion(apiMessages, 28000);
+          state.chatHistory.push({ role: 'assistant', content: reply });
+          saveState();
+          renderChat();
+          Sound.phase();
+        } catch (err) {
+          state.chatHistory.push({ role: 'assistant', content: `Gagal memproses permintaan: ${err.message}` });
+          saveState();
+          renderChat();
+          showToast(err.message, 'warn');
+        } finally {
+          aiBusy = false;
+          $('btn-chat-send').disabled = false;
+          $('btn-chat-send').textContent = 'Kirim';
+        }
+      }
+
+      $('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = $('chat-input');
+        const text = inp.value;
+        inp.value = '';
+        sendChatMessage(text);
+      });
+
+      document.querySelectorAll('[data-quick-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          const kind = btn.dataset.quickPrompt;
+          const prompt = kind === 'resep'
+            ? 'Buatkan 1 rekomendasi resep seduh lengkap (dosis, rasio, suhu, gilingan, dan langkah tuang berwaktu) memakai biji kopi dan alat aktif yang ada di inventaris saya sekarang.'
+            : 'Analisis log seduhan terakhir saya dan sarankan 1 perubahan variabel paling efektif untuk memperbaiki rasanya.';
+          sendChatMessage(prompt);
+        });
+      });
+
+      $('btn-save-ai-recipe').addEventListener('click', () => {
+        Sound.click();
+        const lastAi = [...state.chatHistory].reverse().find((m) => m.role === 'assistant');
+        if (!lastAi) {
+          showToast('Belum ada balasan AI untuk disimpan jadi resep', 'warn');
+          return;
+        }
+        const txt = lastAi.content;
+        const doseMatch = txt.match(/(\d+(?:[.,]\d+)?)\s*(?:g|gram)\b/i);
+        const ratioMatch = txt.match(/1\s*:\s*(\d+(?:[.,]\d+)?)/);
+        const tempMatch = txt.match(/(\d{2})\s*°?\s*C/i);
+        const prefill = {
+          name: 'Resep dari Asisten AI',
+          method: /espresso/i.test(txt) ? 'espresso' : /iced|es\b/i.test(txt) ? 'iced' : 'v60',
+          doseG: doseMatch ? Number(doseMatch[1].replace(',', '.')) : 15,
+          ratio: ratioMatch ? Number(ratioMatch[1].replace(',', '.')) : 16,
+          tempC: tempMatch ? Number(tempMatch[1]) : 93,
+          grind: 'Sesuai saran AI',
+          favorite: false,
+          notes: txt.slice(0, 600),
+          steps: [
+            { label: 'Blooming', targetG: 45, startSec: 0, endSec: 40 },
+            { label: 'Tuang Utama', targetG: 240, startSec: 40, endSec: 110 }
+          ]
+        };
+        openRecipeModal(null, prefill);
+      });
+
+      $('btn-clear-chat').addEventListener('click', () => {
+        Sound.click();
+        confirmDialog('Hapus Riwayat Chat', 'Yakin ingin menghapus seluruh riwayat percakapan di perangkat ini?', () => {
+          state.chatHistory = [];
+          saveState();
+          renderChat();
+          showToast('Riwayat percakapan dihapus');
+        });
+      });
+
+      /* Initial Hydration */
+      function renderAll() {
+        renderMute();
+        renderBeanSelect();
+        updateCaffeineCard();
+        updateCoolingEstimate();
+        updateTimerUI();
+        renderSCAChart();
+        updateBypass();
+        updateFastTds();
+        renderCompare();
+        renderLogs();
+        renderRecipes();
+        renderBeans();
+        renderGear();
+        renderAiConfig();
+        renderChat();
+      }
+
+      /* Sample Data Removal */
+      const SAMPLE_IDS = {
+        beans: new Set(['bean-1', 'bean-2']),
+        gear: new Set(['gear-1', 'gear-2', 'gear-3', 'gear-4', 'gear-5']),
+        recipes: new Set(['rec-v60-std', 'rec-iced-6040', 'rec-esp-dial', 'rec-milk-daily']),
+        logs: new Set(['log-1', 'log-2'])
+      };
+
+      $('btn-clear-samples').addEventListener('click', () => {
+        Sound.click();
+        confirmDialog(
+          'Hapus Data Contoh',
+          'Hapus semua biji, alat, resep, dan log bawaan contoh? Data buatan Anda sendiri tetap aman.',
+          () => {
+            state.beans = state.beans.filter((x) => !SAMPLE_IDS.beans.has(x.id));
+            state.gear = state.gear.filter((x) => !SAMPLE_IDS.gear.has(x.id));
+            state.recipes = state.recipes.filter((x) => !SAMPLE_IDS.recipes.has(x.id));
+            state.logs = state.logs.filter((x) => !SAMPLE_IDS.logs.has(x.id));
+            state.sampleCleared = true;
+            compareIds = compareIds.filter((id) => state.logs.some((l) => l.id === id));
+            saveSessionSnapshot();
+            renderAll();
+            showToast('Semua data contoh berhasil dihapus', 'success');
+          }
+        );
+      });
+
+      /* Full Session Persistence: remembers everything across reloads */
+      function saveSessionSnapshot() {
+        state.session = {
+          preset: (document.querySelector('.preset-btn.active') || {}).dataset?.preset || 'v60',
+          method: brewSession.method,
+          beanId: $('seduh-bean').value,
+          doseG: Number($('seduh-dose').value) || 15,
+          ratio: Number($('seduh-ratio').value) || 16,
+          waterG: Number($('seduh-water').value) || 240,
+          tempC: Number($('seduh-temp').value) || 93,
+          grind: $('seduh-grind').value,
+          targetSec: Number($('seduh-target-sec').value) || 175,
+          pulseMode: $('toggle-pulse').checked,
+          customSteps: brewSession.customSteps,
+          activeBadge: $('seduh-active-badge').textContent,
+          targetNote: $('timer-target-note').textContent,
+          timerRunning: brewSession.running,
+          timerAccumMs: brewSession.running ? brewSession.accumulatedMs : getElapsedMs(),
+          timerStartEpoch: brewSession.running ? brewSession.startEpoch : 0,
+          coolStart: Number($('cool-start').value) || 99,
+          coolTarget: Number($('cool-target').value) || 93,
+          coolVessel: $('cool-vessel').value,
+          caffArabica: Number($('caff-arabica').value) || 100,
+          scaDose: Number($('sca-dose').value) || 15,
+          scaYield: Number($('sca-yield').value) || 240,
+          scaTds: Number($('sca-tds').value) || 1.32,
+          bypYield: Number($('byp-yield').value) || 200,
+          bypTdsNow: Number($('byp-tds-now').value) || 1.55,
+          bypTdsTarget: Number($('byp-tds-target').value) || 1.30,
+          estRatio: Number($('est-ratio').value) || 16,
+          estTime: Number($('est-time').value) || 168,
+          estTaste: $('est-taste').value,
+          logFilter: activeLogFilter,
+          compareIds: compareIds.slice(0, 2),
+          recipeFilter: activeRecipeFilter,
+          recipeReadyOnly: filterReadyOnly,
+          chatDraft: $('chat-input').value
+        };
+        saveState();
+      }
+
+      function restoreSessionSnapshot() {
+        const ses = state.session || {};
+        brewSession.method = ses.method || 'v60';
+        brewSession.customSteps = Array.isArray(ses.customSteps) ? ses.customSteps : null;
+
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === (ses.preset || 'v60'));
+        });
+
+        $('seduh-dose').value = ses.doseG ?? 15;
+        $('seduh-ratio').value = ses.ratio ?? 16;
+        $('seduh-water').value = ses.waterG ?? 240;
+        $('seduh-temp').value = ses.tempC ?? 93;
+        $('seduh-grind').value = ses.grind ?? '22 klik';
+        $('seduh-target-sec').value = ses.targetSec ?? 175;
+        $('toggle-pulse').checked = Boolean(ses.pulseMode);
+        if (ses.activeBadge) $('seduh-active-badge').textContent = ses.activeBadge;
+        if (ses.targetNote) $('timer-target-note').textContent = ses.targetNote;
+
+        $('cool-start').value = ses.coolStart ?? 99;
+        $('cool-target').value = ses.coolTarget ?? 93;
+        $('cool-vessel').value = ses.coolVessel || 'pot';
+        $('caff-arabica').value = ses.caffArabica ?? 100;
+
+        $('sca-dose').value = ses.scaDose ?? 15;
+        $('sca-yield').value = ses.scaYield ?? 240;
+        $('sca-tds').value = ses.scaTds ?? 1.32;
+        $('byp-yield').value = ses.bypYield ?? 200;
+        $('byp-tds-now').value = ses.bypTdsNow ?? 1.55;
+        $('byp-tds-target').value = ses.bypTdsTarget ?? 1.30;
+        $('est-ratio').value = ses.estRatio ?? 16;
+        $('est-time').value = ses.estTime ?? 168;
+        $('est-taste').value = ses.estTaste || 'balanced';
+
+        activeLogFilter = ses.logFilter || 'all';
+        document.querySelectorAll('[data-log-filter]').forEach((b) => b.classList.toggle('active', b.dataset.logFilter === activeLogFilter));
+        compareIds = Array.isArray(ses.compareIds) ? ses.compareIds.filter((id) => state.logs.some((l) => l.id === id)) : [];
+
+        activeRecipeFilter = ses.recipeFilter || 'all';
+        document.querySelectorAll('[data-rec-filter]').forEach((b) => b.classList.toggle('active', b.dataset.recFilter === activeRecipeFilter));
+        filterReadyOnly = Boolean(ses.recipeReadyOnly);
+        $('btn-filter-ready').classList.toggle('active', filterReadyOnly);
+        $('btn-filter-ready').setAttribute('aria-pressed', filterReadyOnly ? 'true' : 'false');
+
+        $('chat-input').value = ses.chatDraft || '';
+
+        renderAll();
+        if (ses.beanId && state.beans.some((b) => b.id === ses.beanId)) {
+          $('seduh-bean').value = ses.beanId;
+        }
+        syncBrewDerived('temp');
+
+        if (ses.timerRunning && ses.timerStartEpoch > 0) {
+          brewSession.accumulatedMs = Number(ses.timerAccumMs) || 0;
+          brewSession.startEpoch = Number(ses.timerStartEpoch);
+          brewSession.startPerf = performance.now() - Math.max(0, Date.now() - brewSession.startEpoch);
+          brewSession.running = true;
+          $('btn-timer-toggle').textContent = 'Jeda';
+          timerLoop();
+        } else if (Number(ses.timerAccumMs) > 0) {
+          brewSession.accumulatedMs = Number(ses.timerAccumMs);
+          brewSession.running = false;
+          $('btn-timer-toggle').textContent = 'Lanjutkan';
+          updateTimerUI();
+        }
+      }
+
+      /* Debounced auto-persist so typing stays 60fps smooth */
+      let saveDebounceId = null;
+      function queueSessionSave() {
+        clearTimeout(saveDebounceId);
+        saveDebounceId = setTimeout(saveSessionSnapshot, 220);
+      }
+      document.addEventListener('input', (e) => {
+        if (e.target && !e.target.closest('#modal-backdrop')) queueSessionSave();
+      });
+      document.addEventListener('change', (e) => {
+        if (e.target && !e.target.closest('#modal-backdrop')) saveSessionSnapshot();
+      });
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('.preset-btn, .pill-btn, #btn-timer-toggle, #btn-timer-reset, #btn-clear-compare')) {
+          setTimeout(saveSessionSnapshot, 20);
+        }
+      });
+      window.addEventListener('beforeunload', saveSessionSnapshot);
+
+      restoreSessionSnapshot();
+      setActiveTab(state.activeTab || 'seduh');
+
+      /* Smooth Splash Loading Transition */
+      const splash = $('app-splash');
+      const bar = $('splash-bar-fill');
+      if (splash && bar) {
+        requestAnimationFrame(() => { bar.style.width = '100%'; });
+        setTimeout(() => splash.classList.add('hide'), 820);
+      }
+    })();
+  </script>
+</body>
+</html>

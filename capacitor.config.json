@@ -1,0 +1,9 @@
+{
+  "appId": "com.kopikir.brewlogic",
+  "appName": "Brew Logic",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#E4D8C5",
+    "allowMixedContent": false
+  }
+}

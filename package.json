@@ -1,0 +1,17 @@
+{
+  "name": "brew-logic-v2",
+  "version": "2.0.0",
+  "description": "Brew Logic (Kopikir Coffee) v2 - Android Capacitor Wrapper",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
